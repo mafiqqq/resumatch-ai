@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, User, PlusCircle, FileText, Menu } from "lucide-react";
+import { LayoutDashboard, User, PlusCircle, FileText, BarChart3, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
@@ -8,6 +8,7 @@ const navItems = [
   { title: "Profile", path: "/profile", icon: User },
   { title: "New Application", path: "/apply", icon: PlusCircle },
   { title: "Results", path: "/results", icon: FileText },
+  { title: "Analytics", path: "/analytics", icon: BarChart3 },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
