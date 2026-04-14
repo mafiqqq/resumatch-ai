@@ -9,6 +9,7 @@ import Profile from "./pages/Profile";
 import Apply from "./pages/Apply";
 import Results from "./pages/Results";
 import CoverLetter from "./pages/CoverLetter";
+import Analytics from "./pages/Analytics";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ const App = () => (
           <Route path="/apply" element={<Apply />} />
           <Route path="/results" element={<Results />} />
           <Route path="/cover-letter" element={<CoverLetter />} />
+          <Route path="/analytics" element={<Analytics />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
