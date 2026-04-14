@@ -1,0 +1,63 @@
+import { Link, useLocation } from "react-router-dom";
+import { LayoutDashboard, User, PlusCircle, FileText, Menu } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useState } from "react";
+
+const navItems = [
+  { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+  { title: "Profile", path: "/profile", icon: User },
+  { title: "New Application", path: "/apply", icon: PlusCircle },
+  { title: "Results", path: "/results", icon: FileText },
+];
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
+  const [collapsed, setCollapsed] = useState(false);
+
+  return (
+    <div className="min-h-screen flex bg-background">
+      {/* Sidebar */}
+      <aside className={cn(
+        "border-r border-border/50 bg-card/40 backdrop-blur-xl flex flex-col transition-all duration-300",
+        collapsed ? "w-16" : "w-60"
+      )}>
+        <div className="h-16 flex items-center px-4 border-b border-border/50">
+          {!collapsed && <Link to="/" className="text-lg font-bold gradient-text">ResuMatch</Link>}
+          <button onClick={() => setCollapsed(!collapsed)} className={cn("p-2 rounded-lg hover:bg-muted transition-colors", collapsed && "mx-auto")}>
+            <Menu className="h-4 w-4 text-muted-foreground" />
+          </button>
+        </div>
+        <nav className="flex-1 p-3 space-y-1">
+          {navItems.map((item) => {
+            const active = location.pathname === item.path;
+            return (
+              <Link key={item.path} to={item.path} className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
+                active ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}>
+                <item.icon className="h-5 w-5 shrink-0" />
+                {!collapsed && <span>{item.title}</span>}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="p-3 border-t border-border/50">
+          <div className={cn("flex items-center gap-3 px-3 py-2", collapsed && "justify-center")}>
+            <div className="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-sm font-bold text-primary-foreground shrink-0">J</div>
+            {!collapsed && (
+              <div className="truncate">
+                <div className="text-sm font-medium truncate">John Doe</div>
+                <div className="text-xs text-muted-foreground truncate">john@example.com</div>
+              </div>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      {/* Main */}
+      <main className="flex-1 overflow-auto">
+        <div className="p-6 md:p-8">{children}</div>
+      </main>
+    </div>
+  );
+}
