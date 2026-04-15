@@ -1,7 +1,8 @@
-import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, User, PlusCircle, FileText, BarChart3, Menu } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { LayoutDashboard, User, PlusCircle, FileText, BarChart3, Menu, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 const navItems = [
   { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
@@ -13,7 +14,14 @@ const navItems = [
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   return (
     <div className="min-h-screen flex bg-background">
@@ -42,16 +50,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             );
           })}
         </nav>
-        <div className="p-3 border-t border-border/50">
-          <div className={cn("flex items-center gap-3 px-3 py-2", collapsed && "justify-center")}>
-            <div className="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-sm font-bold text-primary-foreground shrink-0">J</div>
-            {!collapsed && (
-              <div className="truncate">
-                <div className="text-sm font-medium truncate">John Doe</div>
-                <div className="text-xs text-muted-foreground truncate">john@example.com</div>
-              </div>
+        <div className="p-3 border-t border-border/50 space-y-1">
+          <button
+            onClick={handleLogout}
+            className={cn(
+              "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all w-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
+              collapsed && "justify-center"
             )}
-          </div>
+          >
+            <LogOut className="h-5 w-5 shrink-0" />
+            {!collapsed && <span>Logout</span>}
+          </button>
         </div>
       </aside>
 

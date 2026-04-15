@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
-import { ArrowRight, FileText, Sparkles, Target, UserCircle, ClipboardPaste, Zap, Star } from "lucide-react";
+import { ArrowRight, FileText, Sparkles, Target, UserCircle, ClipboardPaste, Zap, Star, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -27,15 +28,32 @@ const testimonials = [
 ];
 
 export default function LandingPage() {
+  const [dark, setDark] = useState(() => {
+    const stored = localStorage.getItem("theme");
+    return stored ? stored === "dark" : true;
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    localStorage.setItem("theme", dark ? "dark" : "light");
+  }, [dark]);
+
   return (
     <div className="min-h-screen bg-background overflow-hidden">
       {/* Nav */}
       <nav className="fixed top-0 w-full z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
         <div className="container flex h-16 items-center justify-between">
           <Link to="/" className="text-xl font-bold gradient-text">ResuMatch</Link>
-          <div className="flex items-center gap-4">
-            <Link to="/dashboard"><Button variant="ghost" size="sm">Dashboard</Button></Link>
-            <Link to="/dashboard"><Button variant="hero" size="sm">Get Started <ArrowRight className="ml-1 h-4 w-4" /></Button></Link>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setDark(!dark)}
+              className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground"
+              aria-label="Toggle theme"
+            >
+              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <Link to="/login"><Button variant="ghost" size="sm">Sign In</Button></Link>
+            <Link to="/register"><Button variant="hero" size="sm">Get Started <ArrowRight className="ml-1 h-4 w-4" /></Button></Link>
           </div>
         </div>
       </nav>
@@ -59,7 +77,7 @@ export default function LandingPage() {
             Two AI agents work together — one rewrites your resume, the other crafts your cover letter. Apply smarter, not harder.
           </motion.p>
           <motion.div className="flex flex-col sm:flex-row gap-4 justify-center" initial="hidden" animate="visible" variants={fadeUp} custom={3}>
-            <Link to="/dashboard"><Button variant="hero" size="lg">Get Started Free <ArrowRight className="ml-2 h-5 w-5" /></Button></Link>
+            <Link to="/register"><Button variant="hero" size="lg">Get Started Free <ArrowRight className="ml-2 h-5 w-5" /></Button></Link>
             <Link to="/results"><Button variant="hero-outline" size="lg">See Demo</Button></Link>
           </motion.div>
 
@@ -172,7 +190,7 @@ export default function LandingPage() {
             Join thousands of job seekers using AI to stand out from the crowd.
           </motion.p>
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={2}>
-            <Link to="/dashboard"><Button variant="hero" size="lg">Get Started Free <ArrowRight className="ml-2" /></Button></Link>
+            <Link to="/register"><Button variant="hero" size="lg">Get Started Free <ArrowRight className="ml-2" /></Button></Link>
           </motion.div>
         </div>
       </section>
