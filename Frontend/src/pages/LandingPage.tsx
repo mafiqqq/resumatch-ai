@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
-import { ArrowRight, FileText, Sparkles, Target, UserCircle, ClipboardPaste, Zap, Star } from "lucide-react";
+import { ArrowRight, FileText, Sparkles, Target, UserCircle, ClipboardPaste, Zap, Star, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
