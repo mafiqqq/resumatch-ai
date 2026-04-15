@@ -1,0 +1,17 @@
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\bin\Debug\net9.0\ResuMatch.Infrastructure.deps.json
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\bin\Debug\net9.0\ResuMatch.Infrastructure.dll
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\bin\Debug\net9.0\ResuMatch.Infrastructure.pdb
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\bin\Debug\net9.0\ResuMatch.Application.dll
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\bin\Debug\net9.0\ResuMatch.Domain.dll
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\bin\Debug\net9.0\ResuMatch.Application.pdb
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\bin\Debug\net9.0\ResuMatch.Domain.pdb
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\obj\Debug\net9.0\ResuMatch.Infrastructure.csproj.AssemblyReference.cache
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\obj\Debug\net9.0\ResuMatch.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\obj\Debug\net9.0\ResuMatch.Infrastructure.AssemblyInfoInputs.cache
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\obj\Debug\net9.0\ResuMatch.Infrastructure.AssemblyInfo.cs
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\obj\Debug\net9.0\ResuMatch.Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\obj\Debug\net9.0\ResuMatc.6D59D87A.Up2Date
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\obj\Debug\net9.0\ResuMatch.Infrastructure.dll
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\obj\Debug\net9.0\refint\ResuMatch.Infrastructure.dll
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\obj\Debug\net9.0\ResuMatch.Infrastructure.pdb
+C:\Users\z004xv1h\DevelopmentBox\resumatch-ai\Backend\ResuMatch.Infrastructure\obj\Debug\net9.0\ref\ResuMatch.Infrastructure.dll

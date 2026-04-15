@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v9.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v9.0": {
+      "ResuMatch.Domain/1.0.0": {
+        "runtime": {
+          "ResuMatch.Domain.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "ResuMatch.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

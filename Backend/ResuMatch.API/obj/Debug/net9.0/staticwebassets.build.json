@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "bv7CI5cxzO0vlHM/4FqfdPIFWFMa7NBhXn5n04ZNP6Y=",
+  "Source": "ResuMatch.API",
+  "BasePath": "_content/ResuMatch.API",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}
