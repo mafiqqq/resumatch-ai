@@ -190,7 +190,7 @@ export default function LandingPage() {
             Join thousands of job seekers using AI to stand out from the crowd.
           </motion.p>
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={2}>
-            <Link to="/dashboard"><Button variant="hero" size="lg">Get Started Free <ArrowRight className="ml-2" /></Button></Link>
+            <Link to="/register"><Button variant="hero" size="lg">Get Started Free <ArrowRight className="ml-2" /></Button></Link>
           </motion.div>
         </div>
       </section>
