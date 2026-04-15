@@ -4,12 +4,18 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using ResuMatch.Domain;
+using Microsoft.Extensions.Configuration;
 
 namespace ResuMatch.Infrastructure
 {
     public class JwtService
     {
-        private readonly string _key = "SUPER_SECRET_KEY_123";
+        private readonly string _key;
+
+        public JwtService(IConfiguration configuration)
+        {
+            _key = configuration["Jwt:Key"];
+        }   
 
         public string GenerateToken(User user)
         {

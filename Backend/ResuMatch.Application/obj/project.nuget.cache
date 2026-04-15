@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "RHXt5nUe+Jg=",
+  "dgSpecHash": "JIvWsqkYfkM=",
   "success": true,
-  "projectFilePath": "C:\\Users\\z004xv1h\\DevelopmentBox\\resumatch-ai\\Backend\\ResuMatch.Application\\ResuMatch.Application.csproj",
+  "projectFilePath": "C:\\Users\\z004xv1h\\DevelopmentBox\\resumatch-ai\\resumatch-ai\\Backend\\ResuMatch.Application\\ResuMatch.Application.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\z004xv1h\\.nuget\\packages\\microsoft.entityframeworkcore\\9.0.15\\microsoft.entityframeworkcore.9.0.15.nupkg.sha512",
     "C:\\Users\\z004xv1h\\.nuget\\packages\\microsoft.entityframeworkcore.abstractions\\9.0.15\\microsoft.entityframeworkcore.abstractions.9.0.15.nupkg.sha512",

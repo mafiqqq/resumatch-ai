@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\z004xv1h\\DevelopmentBox\\resumatch-ai\\Backend\\ResuMatch.Domain\\ResuMatch.Domain.csproj": {}
+    "C:\\Users\\z004xv1h\\DevelopmentBox\\resumatch-ai\\resumatch-ai\\Backend\\ResuMatch.Domain\\ResuMatch.Domain.csproj": {}
   },
   "projects": {
-    "C:\\Users\\z004xv1h\\DevelopmentBox\\resumatch-ai\\Backend\\ResuMatch.Domain\\ResuMatch.Domain.csproj": {
+    "C:\\Users\\z004xv1h\\DevelopmentBox\\resumatch-ai\\resumatch-ai\\Backend\\ResuMatch.Domain\\ResuMatch.Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\z004xv1h\\DevelopmentBox\\resumatch-ai\\Backend\\ResuMatch.Domain\\ResuMatch.Domain.csproj",
+        "projectUniqueName": "C:\\Users\\z004xv1h\\DevelopmentBox\\resumatch-ai\\resumatch-ai\\Backend\\ResuMatch.Domain\\ResuMatch.Domain.csproj",
         "projectName": "ResuMatch.Domain",
-        "projectPath": "C:\\Users\\z004xv1h\\DevelopmentBox\\resumatch-ai\\Backend\\ResuMatch.Domain\\ResuMatch.Domain.csproj",
+        "projectPath": "C:\\Users\\z004xv1h\\DevelopmentBox\\resumatch-ai\\resumatch-ai\\Backend\\ResuMatch.Domain\\ResuMatch.Domain.csproj",
         "packagesPath": "C:\\Users\\z004xv1h\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\z004xv1h\\DevelopmentBox\\resumatch-ai\\Backend\\ResuMatch.Domain\\obj\\",
+        "outputPath": "C:\\Users\\z004xv1h\\DevelopmentBox\\resumatch-ai\\resumatch-ai\\Backend\\ResuMatch.Domain\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
