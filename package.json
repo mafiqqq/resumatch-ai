@@ -1,0 +1,12 @@
+{
+  "name": "resumatch",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "cd Frontend && npm run dev",
+    "build": "cd Frontend && npm run build",
+    "preview": "cd Frontend && npm run preview",
+    "test": "cd Frontend && npm run test"
+  }
+}
