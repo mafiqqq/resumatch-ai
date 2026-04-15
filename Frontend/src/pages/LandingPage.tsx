@@ -28,15 +28,32 @@ const testimonials = [
 ];
 
 export default function LandingPage() {
+  const [dark, setDark] = useState(() => {
+    const stored = localStorage.getItem("theme");
+    return stored ? stored === "dark" : true;
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    localStorage.setItem("theme", dark ? "dark" : "light");
+  }, [dark]);
+
   return (
     <div className="min-h-screen bg-background overflow-hidden">
       {/* Nav */}
       <nav className="fixed top-0 w-full z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
         <div className="container flex h-16 items-center justify-between">
           <Link to="/" className="text-xl font-bold gradient-text">ResuMatch</Link>
-          <div className="flex items-center gap-4">
-            <Link to="/dashboard"><Button variant="ghost" size="sm">Dashboard</Button></Link>
-            <Link to="/dashboard"><Button variant="hero" size="sm">Get Started <ArrowRight className="ml-1 h-4 w-4" /></Button></Link>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setDark(!dark)}
+              className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground"
+              aria-label="Toggle theme"
+            >
+              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <Link to="/login"><Button variant="ghost" size="sm">Sign In</Button></Link>
+            <Link to="/register"><Button variant="hero" size="sm">Get Started <ArrowRight className="ml-1 h-4 w-4" /></Button></Link>
           </div>
         </div>
       </nav>
