@@ -77,7 +77,7 @@ export default function LandingPage() {
             Two AI agents work together — one rewrites your resume, the other crafts your cover letter. Apply smarter, not harder.
           </motion.p>
           <motion.div className="flex flex-col sm:flex-row gap-4 justify-center" initial="hidden" animate="visible" variants={fadeUp} custom={3}>
-            <Link to="/dashboard"><Button variant="hero" size="lg">Get Started Free <ArrowRight className="ml-2 h-5 w-5" /></Button></Link>
+            <Link to="/register"><Button variant="hero" size="lg">Get Started Free <ArrowRight className="ml-2 h-5 w-5" /></Button></Link>
             <Link to="/results"><Button variant="hero-outline" size="lg">See Demo</Button></Link>
           </motion.div>
 
