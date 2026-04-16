@@ -9,6 +9,8 @@ namespace ResuMatch.Application
     {
         DbSet<User> Users { get; set; }
         DbSet<UserProfile> Profiles { get; set; }
+        DbSet<WorkExperience> WorkExperiences { get; set; }
+        DbSet<Education> Educations { get; set; }
         DbSet<JobApplication> Applications { get; set; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }
