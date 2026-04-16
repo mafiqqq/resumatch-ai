@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, FileText, Sparkles, Target, UserCircle, ClipboardPaste, Zap, Star, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useTheme } from "@/context/ThemeContext";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -28,61 +28,53 @@ const testimonials = [
 ];
 
 export default function LandingPage() {
-  const [dark, setDark] = useState(() => {
-    const stored = localStorage.getItem("theme");
-    return stored ? stored === "dark" : true;
-  });
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-    localStorage.setItem("theme", dark ? "dark" : "light");
-  }, [dark]);
+  const { dark, toggleTheme } = useTheme();
 
   return (
     <div className="min-h-screen bg-background overflow-hidden">
       {/* Nav */}
       <nav className="fixed top-0 w-full z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="container flex h-16 items-center justify-between">
+        <div className="container flex h-16 items-center justify-between px-4">
           <Link to="/" className="text-xl font-bold gradient-text">ResuMatch</Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
-              onClick={() => setDark(!dark)}
+              onClick={toggleTheme}
               className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground"
               aria-label="Toggle theme"
             >
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
             <Link to="/login"><Button variant="ghost" size="sm">Sign In</Button></Link>
-            <Link to="/register"><Button variant="hero" size="sm">Get Started <ArrowRight className="ml-1 h-4 w-4" /></Button></Link>
+            <Link to="/register"><Button variant="hero" size="sm" className="hidden sm:inline-flex">Get Started <ArrowRight className="ml-1 h-4 w-4" /></Button></Link>
           </div>
         </div>
       </nav>
 
       {/* Hero */}
-      <section className="pt-32 pb-20 relative">
+      <section className="pt-28 sm:pt-32 pb-16 sm:pb-20 relative">
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/10 rounded-full blur-3xl" />
+          <div className="absolute top-1/4 left-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-primary/10 rounded-full blur-3xl" />
+          <div className="absolute bottom-1/4 right-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-secondary/10 rounded-full blur-3xl" />
         </div>
-        <div className="container relative z-10 text-center max-w-4xl mx-auto">
+        <div className="container relative z-10 text-center max-w-4xl mx-auto px-4">
           <motion.div initial="hidden" animate="visible" variants={fadeUp} custom={0}>
             <span className="inline-block px-4 py-1.5 rounded-full text-xs font-medium border border-primary/30 bg-primary/10 text-primary mb-6">
               Powered by AI Agents
             </span>
           </motion.div>
-          <motion.h1 className="text-5xl md:text-7xl font-extrabold tracking-tight leading-tight mb-6" initial="hidden" animate="visible" variants={fadeUp} custom={1}>
-            Tailor Your Resume to <br /><span className="gradient-text">Every Job in Seconds</span>
+          <motion.h1 className="text-3xl sm:text-5xl md:text-7xl font-extrabold tracking-tight leading-tight mb-6" initial="hidden" animate="visible" variants={fadeUp} custom={1}>
+            Tailor Your Resume to <br className="hidden sm:block" /><span className="gradient-text">Every Job in Seconds</span>
           </motion.h1>
-          <motion.p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10" initial="hidden" animate="visible" variants={fadeUp} custom={2}>
+          <motion.p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-8 sm:mb-10 px-2" initial="hidden" animate="visible" variants={fadeUp} custom={2}>
             Two AI agents work together — one rewrites your resume, the other crafts your cover letter. Apply smarter, not harder.
           </motion.p>
-          <motion.div className="flex flex-col sm:flex-row gap-4 justify-center" initial="hidden" animate="visible" variants={fadeUp} custom={3}>
-            <Link to="/register"><Button variant="hero" size="lg">Get Started Free <ArrowRight className="ml-2 h-5 w-5" /></Button></Link>
-            <Link to="/results"><Button variant="hero-outline" size="lg">See Demo</Button></Link>
+          <motion.div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-4" initial="hidden" animate="visible" variants={fadeUp} custom={3}>
+            <Link to="/register"><Button variant="hero" size="lg" className="w-full sm:w-auto">Get Started Free <ArrowRight className="ml-2 h-5 w-5" /></Button></Link>
+            <Link to="/results"><Button variant="hero-outline" size="lg" className="w-full sm:w-auto">See Demo</Button></Link>
           </motion.div>
 
           {/* Mock dashboard preview */}
-          <motion.div className="mt-16 glass-card p-2 max-w-3xl mx-auto" initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.7 }}>
+          <motion.div className="mt-12 sm:mt-16 glass-card p-2 max-w-3xl mx-auto hidden sm:block" initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.7 }}>
             <div className="bg-card rounded-lg p-6 space-y-4">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-3 h-3 rounded-full bg-destructive/60" />
@@ -112,15 +104,15 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section className="py-20 border-t border-border/30">
-        <div className="container max-w-5xl">
-          <motion.h2 className="text-3xl md:text-4xl font-bold text-center mb-4" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}>
+      <section className="py-16 sm:py-20 border-t border-border/30">
+        <div className="container max-w-5xl px-4">
+          <motion.h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-4" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}>
             Everything You Need to <span className="gradient-text">Stand Out</span>
           </motion.h2>
-          <motion.p className="text-muted-foreground text-center mb-12 max-w-xl mx-auto" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={1}>
+          <motion.p className="text-muted-foreground text-center mb-10 sm:mb-12 max-w-xl mx-auto" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={1}>
             Three powerful AI features working together to maximize your chances.
           </motion.p>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
             {features.map((f, i) => (
               <motion.div key={f.title} className="glass-card p-6 hover:border-primary/30 transition-colors" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={i + 2}>
                 <div className="w-12 h-12 rounded-xl gradient-bg flex items-center justify-center mb-4">
@@ -135,12 +127,12 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works */}
-      <section className="py-20 border-t border-border/30">
-        <div className="container max-w-5xl">
-          <motion.h2 className="text-3xl md:text-4xl font-bold text-center mb-12" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}>
+      <section className="py-16 sm:py-20 border-t border-border/30">
+        <div className="container max-w-5xl px-4">
+          <motion.h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-10 sm:mb-12" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}>
             How It <span className="gradient-text">Works</span>
           </motion.h2>
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
             {steps.map((s, i) => (
               <motion.div key={s.step} className="text-center" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={i + 1}>
                 <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
@@ -156,12 +148,12 @@ export default function LandingPage() {
       </section>
 
       {/* Testimonials */}
-      <section className="py-20 border-t border-border/30">
-        <div className="container max-w-5xl">
-          <motion.h2 className="text-3xl md:text-4xl font-bold text-center mb-12" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}>
+      <section className="py-16 sm:py-20 border-t border-border/30">
+        <div className="container max-w-5xl px-4">
+          <motion.h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mb-10 sm:mb-12" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}>
             Loved by <span className="gradient-text">Job Seekers</span>
           </motion.h2>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
             {testimonials.map((t, i) => (
               <motion.div key={t.name} className="glass-card p-6" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={i + 1}>
                 <div className="flex gap-1 mb-3">
@@ -181,9 +173,9 @@ export default function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-20 border-t border-border/30">
-        <div className="container max-w-2xl text-center">
-          <motion.h2 className="text-3xl md:text-4xl font-bold mb-4" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}>
+      <section className="py-16 sm:py-20 border-t border-border/30">
+        <div className="container max-w-2xl text-center px-4">
+          <motion.h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={0}>
             Ready to Land Your <span className="gradient-text">Dream Job</span>?
           </motion.h2>
           <motion.p className="text-muted-foreground mb-8" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} custom={1}>
@@ -197,7 +189,7 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="py-8 border-t border-border/30">
-        <div className="container text-center text-sm text-muted-foreground">
+        <div className="container text-center text-sm text-muted-foreground px-4">
           © 2026 ResuMatch. All rights reserved.
         </div>
       </footer>

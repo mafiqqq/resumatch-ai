@@ -84,3 +84,15 @@ Before making ANY code changes, the AI MUST:
 ## Exception
 This step can ONLY be skipped if:
 - The user explicitly says: "Skip questions and implement directly"
+
+---
+
+## Mobile Responsiveness
+
+- Every new component, page, or UI change **must** be tested and verified for mobile responsiveness.
+
+- Use responsive breakpoints (sm, md, lg, xl) consistently across all layouts.
+
+- No UI change should be considered complete without confirming it renders correctly on mobile screen sizes.
+
+- Layouts must adapt gracefully across all screen sizes without horizontal scrolling, broken layouts, or overlapping elements.

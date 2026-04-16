@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, Save, Loader2, GraduationCap } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
@@ -14,6 +14,10 @@ const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov
 export default function EducationSection({ initialEducation, onRefresh }: Props) {
   const [education, setEducation] = useState<EducationDto[]>(initialEducation);
   const [savingId, setSavingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setEducation(initialEducation);
+  }, [initialEducation]);
 
   const updateField = (id: string, field: string, value: any) => {
     setEducation((prev) => prev.map((e) => (e.id === id ? { ...e, [field]: value } : e)));
@@ -77,7 +81,7 @@ export default function EducationSection({ initialEducation, onRefresh }: Props)
   const years = Array.from({ length: 30 }, (_, i) => currentYear - i);
 
   return (
-    <div className="glass-card p-6">
+    <div className="glass-card p-4 sm:p-6">
       <div className="flex items-center justify-between mb-4">
         <label className="text-sm font-semibold">Education</label>
         <Button variant="ghost" size="sm" onClick={addNew}>
@@ -92,7 +96,7 @@ export default function EducationSection({ initialEducation, onRefresh }: Props)
           </div>
         )}
         {education.map((edu) => (
-          <div key={edu.id} className="bg-muted/30 rounded-xl p-4 border border-border/30">
+          <div key={edu.id} className="bg-muted/30 rounded-xl p-3 sm:p-4 border border-border/30">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
               <input
                 value={edu.programmeName}
