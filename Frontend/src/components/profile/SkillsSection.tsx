@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { X, Save, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
@@ -12,6 +12,10 @@ export default function SkillsSection({ initialSkills }: Props) {
   const [skills, setSkills] = useState<string[]>(initialSkills);
   const [skillInput, setSkillInput] = useState("");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setSkills(initialSkills);
+  }, [initialSkills]);
 
   const addSkill = () => {
     const val = skillInput.trim();
@@ -34,7 +38,7 @@ export default function SkillsSection({ initialSkills }: Props) {
   };
 
   return (
-    <div className="glass-card p-6">
+    <div className="glass-card p-4 sm:p-6">
       <div className="flex items-center justify-between mb-3">
         <label className="text-sm font-semibold">Skills</label>
         <Button variant="outline" size="sm" onClick={handleSave} disabled={saving}>

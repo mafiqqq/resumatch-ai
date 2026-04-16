@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, X, Save, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
@@ -14,6 +14,10 @@ const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov
 export default function ExperienceSection({ initialExperiences, onRefresh }: Props) {
   const [experiences, setExperiences] = useState<WorkExperienceDto[]>(initialExperiences);
   const [savingId, setSavingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setExperiences(initialExperiences);
+  }, [initialExperiences]);
 
   const updateField = (id: string, field: string, value: any) => {
     setExperiences((prev) => prev.map((e) => (e.id === id ? { ...e, [field]: value } : e)));
@@ -101,7 +105,7 @@ export default function ExperienceSection({ initialExperiences, onRefresh }: Pro
   const years = Array.from({ length: 30 }, (_, i) => currentYear - i);
 
   return (
-    <div className="glass-card p-6">
+    <div className="glass-card p-4 sm:p-6">
       <div className="flex items-center justify-between mb-4">
         <label className="text-sm font-semibold">Work Experience</label>
         <Button variant="ghost" size="sm" onClick={addNew}>
@@ -113,9 +117,9 @@ export default function ExperienceSection({ initialExperiences, onRefresh }: Pro
           <p className="text-center py-8 text-muted-foreground text-sm">No experience entries yet.</p>
         )}
         {experiences.map((exp) => (
-          <div key={exp.id} className="bg-muted/30 rounded-xl p-4 border border-border/30">
+          <div key={exp.id} className="bg-muted/30 rounded-xl p-3 sm:p-4 border border-border/30">
             {/* Title row */}
-            <div className="flex gap-3 mb-3">
+            <div className="flex flex-col sm:flex-row gap-3 mb-3">
               <input
                 value={exp.jobTitle}
                 onChange={(e) => updateField(exp.id, "jobTitle", e.target.value)}
@@ -131,7 +135,7 @@ export default function ExperienceSection({ initialExperiences, onRefresh }: Pro
             </div>
 
             {/* Dates row */}
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 mb-3">
               <select value={exp.startMonth} onChange={(e) => updateField(exp.id, "startMonth", +e.target.value)} className="bg-muted/50 rounded-lg border border-border/50 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50">
                 {months.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
               </select>
@@ -150,7 +154,7 @@ export default function ExperienceSection({ initialExperiences, onRefresh }: Pro
                   </select>
                 </>
               )}
-              <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <label className="flex items-center gap-2 text-sm text-muted-foreground col-span-2 sm:col-span-1">
                 <input type="checkbox" checked={exp.isCurrent} onChange={(e) => updateField(exp.id, "isCurrent", e.target.checked)} className="rounded" />
                 Current
               </label>

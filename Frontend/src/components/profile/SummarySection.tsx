@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Save, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
@@ -13,6 +13,10 @@ export default function SummarySection({ profileId, initialSummary }: Props) {
   const [summary, setSummary] = useState(initialSummary);
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    setSummary(initialSummary);
+  }, [initialSummary]);
+
   const handleSave = async () => {
     setSaving(true);
     try {
@@ -26,7 +30,7 @@ export default function SummarySection({ profileId, initialSummary }: Props) {
   };
 
   return (
-    <div className="glass-card p-6">
+    <div className="glass-card p-4 sm:p-6">
       <div className="flex items-center justify-between mb-3">
         <label className="text-sm font-semibold">Professional Summary</label>
         <Button variant="outline" size="sm" onClick={handleSave} disabled={saving}>
