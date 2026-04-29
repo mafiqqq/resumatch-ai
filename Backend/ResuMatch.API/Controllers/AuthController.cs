@@ -39,7 +39,8 @@ namespace ResuMatch.API.Controllers
             _db.Users.Add(user);
             await _db.SaveChangesAsync();
 
-            return Ok(new { token = _jwt.GenerateToken(user) });
+            SetTokenCookie(_jwt.GenerateToken(user));
+            return Ok(new { message = "Registration successful" });
         }
 
         [HttpPost("login")]
@@ -48,9 +49,29 @@ namespace ResuMatch.API.Controllers
             var user = await _db.Users.FirstOrDefaultAsync(x => x.Email == req.Email);
 
             if (user == null || !BCrypt.Net.BCrypt.Verify(req.Password, user.PasswordHash))
-                return Unauthorized();
+                return Unauthorized(new { error = "Invalid credentials" });
 
-            return Ok(new { token = _jwt.GenerateToken(user) });
+            SetTokenCookie(_jwt.GenerateToken(user));
+            return Ok(new { message = "Login successful" });
+        }
+
+        [HttpPost("logout")]
+        public IActionResult Logout()
+        {
+            Response.Cookies.Delete("jwt");
+            return Ok(new { message = "Logged out successfully" });
+        }
+
+        private void SetTokenCookie(string token)
+        {
+            var cookieOptions = new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTime.UtcNow.AddDays(7)
+            };
+            Response.Cookies.Append("jwt", token, cookieOptions);
         }
     }
 }

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ResuMatch.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+330cdbbc4058acefb72630280ee7723558994d61")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+56255d0af34810df43cb780f051ce805ef0dc5d5")]
 [assembly: System.Reflection.AssemblyProductAttribute("ResuMatch.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ResuMatch.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
