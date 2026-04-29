@@ -1,0 +1,73 @@
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5076";
+
+export type ApplicationStatus = "Pending" | "Processing" | "Completed" | "Failed";
+
+export interface CreateApplicationRequest {
+  jobTitle: string;
+  companyName: string;
+  jobDescription: string;
+}
+
+export interface CreateApplicationResponse {
+  applicationId: string;
+  status: ApplicationStatus;
+}
+
+function authHeaders(): HeadersInit {
+  const token = localStorage.getItem("token");
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
+export const applicationsService = {
+  baseUrl: API_BASE_URL,
+
+  async create(data: CreateApplicationRequest): Promise<CreateApplicationResponse> {
+    const res = await fetch(`${API_BASE_URL}/api/applications`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (res.status === 401) throw Object.assign(new Error("Unauthorized"), { status: 401 });
+    if (!res.ok) {
+      const text = await res.text();
+      throw Object.assign(new Error(text || `Request failed (${res.status})`), { status: res.status });
+    }
+    return res.json();
+  },
+
+  streamUrl(applicationId: string): string {
+    return `${API_BASE_URL}/api/applications/${applicationId}/status/stream`;
+  },
+
+  resumeViewUrl(applicationId: string): string {
+    return `${API_BASE_URL}/api/applications/${applicationId}/resume/view`;
+  },
+
+  /**
+   * Triggers a download by fetching with auth header (cannot rely on plain anchor
+   * because backend requires Authorization header) then saving the blob.
+   */
+  async download(applicationId: string, kind: "resume" | "cover-letter"): Promise<void> {
+    const url = `${API_BASE_URL}/api/applications/${applicationId}/${kind}/download`;
+    const token = localStorage.getItem("token");
+    const res = await fetch(url, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (res.status === 409) throw Object.assign(new Error("Not ready"), { status: 409 });
+    if (!res.ok) throw Object.assign(new Error(`Download failed (${res.status})`), { status: res.status });
+
+    const blob = await res.blob();
+    const fileName = kind === "resume" ? "resume.pdf" : "cover-letter.docx";
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(blobUrl);
+  },
+};
