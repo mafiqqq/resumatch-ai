@@ -1,12 +1,7 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5076";
 
-function authHeaders(): HeadersInit {
-  const token = localStorage.getItem("token");
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-}
+const JSON_HEADERS: HeadersInit = { "Content-Type": "application/json" };
+const CREDENTIALS: RequestCredentials = "include";
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -53,7 +48,7 @@ export interface UserProfileDto {
 export const profileService = {
   async getProfile(): Promise<UserProfileDto> {
     const res = await fetch(`${API_BASE_URL}/api/profile`, {
-      headers: authHeaders(),
+      headers: JSON_HEADERS, credentials: CREDENTIALS,
     });
     return handleResponse<UserProfileDto>(res);
   },
@@ -61,7 +56,7 @@ export const profileService = {
   async updateSummary(profileId: string, summary: string): Promise<void> {
     const res = await fetch(`${API_BASE_URL}/api/profile/summary/${profileId}`, {
       method: "PUT",
-      headers: authHeaders(),
+      headers: JSON_HEADERS, credentials: CREDENTIALS,
       body: JSON.stringify({ summary }),
     });
     if (!res.ok) throw new Error(await res.text() || "Failed to save summary");
@@ -70,7 +65,7 @@ export const profileService = {
   async updateSkills(skills: string[]): Promise<void> {
     const res = await fetch(`${API_BASE_URL}/api/profile/skills`, {
       method: "PUT",
-      headers: authHeaders(),
+      headers: JSON_HEADERS, credentials: CREDENTIALS,
       body: JSON.stringify({ skills }),
     });
     if (!res.ok) throw new Error(await res.text() || "Failed to save skills");
@@ -81,7 +76,7 @@ export const profileService = {
   async createExperience(data: Omit<WorkExperienceDto, "id">): Promise<WorkExperienceDto> {
     const res = await fetch(`${API_BASE_URL}/api/profile/experiences`, {
       method: "POST",
-      headers: authHeaders(),
+      headers: JSON_HEADERS, credentials: CREDENTIALS,
       body: JSON.stringify(data),
     });
     return handleResponse<WorkExperienceDto>(res);
@@ -90,7 +85,7 @@ export const profileService = {
   async updateExperience(id: string, data: Omit<WorkExperienceDto, "id">): Promise<void> {
     const res = await fetch(`${API_BASE_URL}/api/profile/experiences/${id}`, {
       method: "PUT",
-      headers: authHeaders(),
+      headers: JSON_HEADERS, credentials: CREDENTIALS,
       body: JSON.stringify(data),
     });
     if (!res.ok) throw new Error(await res.text() || "Failed to save experience");
@@ -99,7 +94,7 @@ export const profileService = {
   async deleteExperience(id: string): Promise<void> {
     const res = await fetch(`${API_BASE_URL}/api/profile/experiences/${id}`, {
       method: "DELETE",
-      headers: authHeaders(),
+      headers: JSON_HEADERS, credentials: CREDENTIALS,
     });
     if (!res.ok) throw new Error(await res.text() || "Failed to delete experience");
   },
@@ -109,7 +104,7 @@ export const profileService = {
   async createEducation(data: Omit<EducationDto, "id">): Promise<EducationDto> {
     const res = await fetch(`${API_BASE_URL}/api/profile/education`, {
       method: "POST",
-      headers: authHeaders(),
+      headers: JSON_HEADERS, credentials: CREDENTIALS,
       body: JSON.stringify(data),
     });
     return handleResponse<EducationDto>(res);
@@ -118,7 +113,7 @@ export const profileService = {
   async updateEducation(id: string, data: Omit<EducationDto, "id">): Promise<void> {
     const res = await fetch(`${API_BASE_URL}/api/profile/education/${id}`, {
       method: "PUT",
-      headers: authHeaders(),
+      headers: JSON_HEADERS, credentials: CREDENTIALS,
       body: JSON.stringify(data),
     });
     if (!res.ok) throw new Error(await res.text() || "Failed to save education");
@@ -127,7 +122,7 @@ export const profileService = {
   async deleteEducation(id: string): Promise<void> {
     const res = await fetch(`${API_BASE_URL}/api/profile/education/${id}`, {
       method: "DELETE",
-      headers: authHeaders(),
+      headers: JSON_HEADERS, credentials: CREDENTIALS,
     });
     if (!res.ok) throw new Error(await res.text() || "Failed to delete education");
   },

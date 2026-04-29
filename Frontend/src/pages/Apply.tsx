@@ -48,13 +48,13 @@ export default function Apply() {
 
   const handleAuthError = () => {
     toast({ title: "Session expired", description: "Please sign in again.", variant: "destructive" });
-    localStorage.removeItem("token");
+    localStorage.removeItem("isLoggedIn");
     navigate("/login");
   };
 
   const startStream = (id: string) => {
     sourceRef.current?.close();
-    const source = new EventSource(applicationsService.streamUrl(id));
+    const source = new EventSource(applicationsService.streamUrl(id), { withCredentials: true });
     sourceRef.current = source;
     source.onmessage = (e) => {
       try {
@@ -146,9 +146,8 @@ export default function Apply() {
     }
     setPreviewLoading(true);
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch(applicationsService.resumeViewUrl(applicationId), {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: "include",
       });
       if (res.status === 401) return handleAuthError();
       if (res.status === 409) {
