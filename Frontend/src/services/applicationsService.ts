@@ -13,13 +13,7 @@ export interface CreateApplicationResponse {
   status: ApplicationStatus;
 }
 
-function authHeaders(): HeadersInit {
-  const token = localStorage.getItem("token");
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-}
+const JSON_HEADERS: HeadersInit = { "Content-Type": "application/json" };
 
 export const applicationsService = {
   baseUrl: API_BASE_URL,
@@ -27,7 +21,8 @@ export const applicationsService = {
   async create(data: CreateApplicationRequest): Promise<CreateApplicationResponse> {
     const res = await fetch(`${API_BASE_URL}/api/applications`, {
       method: "POST",
-      headers: authHeaders(),
+      headers: JSON_HEADERS,
+      credentials: "include",
       body: JSON.stringify(data),
     });
     if (res.status === 401) throw Object.assign(new Error("Unauthorized"), { status: 401 });
@@ -47,15 +42,12 @@ export const applicationsService = {
   },
 
   /**
-   * Triggers a download by fetching with auth header (cannot rely on plain anchor
-   * because backend requires Authorization header) then saving the blob.
+   * Triggers a download by fetching with the auth cookie, then saving the blob.
    */
   async download(applicationId: string, kind: "resume" | "cover-letter"): Promise<void> {
     const url = `${API_BASE_URL}/api/applications/${applicationId}/${kind}/download`;
-    const token = localStorage.getItem("token");
-    const res = await fetch(url, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
+    const res = await fetch(url, { credentials: "include" });
+    if (res.status === 401) throw Object.assign(new Error("Unauthorized"), { status: 401 });
     if (res.status === 409) throw Object.assign(new Error("Not ready"), { status: 409 });
     if (!res.ok) throw Object.assign(new Error(`Download failed (${res.status})`), { status: res.status });
 
