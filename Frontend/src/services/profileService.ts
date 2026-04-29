@@ -1,12 +1,7 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5076";
 
-function authHeaders(): HeadersInit {
-  const token = localStorage.getItem("token");
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-}
+const JSON_HEADERS: HeadersInit = { "Content-Type": "application/json" };
+const CREDENTIALS: RequestCredentials = "include";
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
