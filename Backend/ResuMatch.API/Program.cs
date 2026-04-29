@@ -3,8 +3,12 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using QuestPDF.Infrastructure;
 using ResuMatch.Application;
 using ResuMatch.Infrastructure;
+
+// Configure QuestPDF community license (free for open-source / personal projects).
+QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +19,7 @@ builder.Services.AddControllers();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend",
-        policy => policy.WithOrigins("http://localhost:5173", "http://localhost:8080")
+        policy => policy.WithOrigins("http://localhost:5173", "http://localhost:8081")
                         .AllowAnyMethod()
                         .AllowAnyHeader()
                         .AllowCredentials());
@@ -41,6 +45,18 @@ builder.Services.AddScoped<LlmExecutor>();
 builder.Services.AddScoped<ResumeAgent>();
 builder.Services.AddScoped<CoverLetterAgent>();
 builder.Services.AddScoped<ApplicationService>();
+
+// Background job queue + SSE notifier (singletons — shared across all requests)
+// Register the concrete type first so ApplicationProcessingService can get the Reader.
+builder.Services.AddSingleton<ApplicationQueue>();
+builder.Services.AddSingleton<IApplicationQueue>(sp => sp.GetRequiredService<ApplicationQueue>());
+builder.Services.AddSingleton<IStatusNotifier, StatusNotifier>();
+builder.Services.AddHostedService<ApplicationProcessingService>();
+
+// File generators — singleton because they are stateless after construction.
+builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection("Storage"));
+builder.Services.AddSingleton<IResumeFileGenerator, ResumeFileGenerator>();
+builder.Services.AddSingleton<ICoverLetterFileGenerator, CoverLetterFileGenerator>();
 
 builder.Services.AddHttpClient<OpenRouterClient>();
 
