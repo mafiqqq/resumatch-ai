@@ -37,10 +37,19 @@ export interface EducationDto {
 
 export interface UserProfileDto {
   id: string;
+  fullName: string;
+  email: string;
+  phone: string;
   summary: string;
   skills: string[];
   workExperiences: WorkExperienceDto[];
   educations: EducationDto[];
+}
+
+export interface BasicInfoDto {
+  fullName: string;
+  email: string;
+  phone: string;
 }
 
 // ── API calls ──────────────────────────────────
