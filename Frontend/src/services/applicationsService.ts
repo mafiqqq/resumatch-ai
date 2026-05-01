@@ -72,4 +72,25 @@ export const applicationsService = {
     a.remove();
     URL.revokeObjectURL(blobUrl);
   },
+
+  async list(): Promise<JobApplicationListItem[]> {
+    const res = await fetch(`${API_BASE_URL}/api/applications`, {
+      headers: JSON_HEADERS,
+      credentials: "include",
+    });
+    if (res.status === 401) throw Object.assign(new Error("Unauthorized"), { status: 401 });
+    if (!res.ok) throw new Error(`Failed to load applications (${res.status})`);
+    return res.json();
+  },
+
+  async updateStatus(applicationId: string, status: string): Promise<void> {
+    const res = await fetch(`${API_BASE_URL}/api/applications/${applicationId}/status`, {
+      method: "PATCH",
+      headers: JSON_HEADERS,
+      credentials: "include",
+      body: JSON.stringify({ status }),
+    });
+    if (res.status === 401) throw Object.assign(new Error("Unauthorized"), { status: 401 });
+    if (!res.ok) throw new Error(`Failed to update status (${res.status})`);
+  },
 };
