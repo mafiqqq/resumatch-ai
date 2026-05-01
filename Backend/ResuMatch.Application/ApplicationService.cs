@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using ResuMatch.Application.DTOs;
 using ResuMatch.Domain;
 
@@ -20,38 +21,39 @@ namespace ResuMatch.Application
         private readonly CoverLetterAgent _coverLetterAgent;
         private readonly IAppDbContext _db;
         private readonly IApplicationQueue _queue;
+        private readonly ILogger<ApplicationService> _logger;
 
-        /// <summary>Initialises the service with all required dependencies.</summary>
         public ApplicationService(
             ResumeAgent resumeAgent,
             CoverLetterAgent coverLetterAgent,
             IAppDbContext db,
-            IApplicationQueue queue)
+            IApplicationQueue queue,
+            ILogger<ApplicationService> logger)
         {
-            _resumeAgent      = resumeAgent;
+            _resumeAgent = resumeAgent;
             _coverLetterAgent = coverLetterAgent;
-            _db               = db;
-            _queue            = queue;
+            _db = db;
+            _queue = queue;
+            _logger = logger;
         }
 
-        // ── TASK 1: Create a job application (Pending, no AI yet) ─────────────
+        // ── TASK 1: Create a job application (Pending, no AI yet) ────────────
 
         /// <summary>
-        /// Creates a new job application record (Status = Pending), persists it,
-        /// then enqueues the ID for background AI processing.
-        /// Returns immediately — the HTTP response is sent before any AI work begins.
+        /// Creates a new application (Status = Pending), persists it, then enqueues
+        /// the ID for background AI processing. Returns immediately.
         /// </summary>
         public async Task<CreateJobApplicationResponse> CreateAsync(Guid userId, CreateJobApplicationRequest request)
         {
             var application = new JobApplication
             {
-                Id             = Guid.NewGuid(),
-                UserId         = userId,
+                Id = Guid.NewGuid(),
+                UserId = userId,
                 JobDescription = request.JobDescription,
-                JobTitle       = request.JobTitle,
-                CompanyName    = request.CompanyName,
-                Status         = JobApplicationStatus.Pending,
-                CreatedAt      = DateTime.UtcNow
+                JobTitle = request.JobTitle,
+                CompanyName = request.CompanyName,
+                Status = JobApplicationStatus.Pending,
+                CreatedAt = DateTime.UtcNow
             };
 
             _db.Applications.Add(application);
@@ -60,16 +62,83 @@ namespace ResuMatch.Application
             // Enqueue AFTER the DB commit so the background service always finds the row.
             await _queue.EnqueueAsync(application.Id);
 
+            _logger.LogInformation(
+                "Application {ApplicationId} created for user {UserId} — enqueued for processing.",
+                application.Id, userId);
+
             return new CreateJobApplicationResponse
             {
                 ApplicationId = application.Id,
-                Status        = application.Status
+                Status = application.Status
             };
+        }
+
+        // ── TASK 2: AI generation (called by background service via internal overload) ──
+
+        /// <summary>
+        /// Public entry point — validates ownership then delegates to the internal pipeline.
+        /// Use this for direct calls (e.g. manual retry from a controller).
+        /// </summary>
+        public async Task<GenerateResponse> GenerateAsync(Guid userId, Guid applicationId)
+        {
+            var application = await _db.Applications
+                .FirstOrDefaultAsync(a => a.Id == applicationId && a.UserId == userId);
+
+            if (application is null)
+            {
+                _logger.LogWarning(
+                    "GenerateAsync: application {ApplicationId} not found for user {UserId}.",
+                    applicationId, userId);
+                throw new KeyNotFoundException($"Application {applicationId} not found.");
+            }
+
+            var profile = await FetchProfileAsync(userId);
+
+            return await RunGenerationPipelineAsync(application, profile);
+        }
+
+        /// <summary>
+        /// Skips ownership check — the application ID was already validated at enqueue time.
+        /// </summary>
+        public async Task<GenerateResponse> GenerateForBackgroundAsync(Guid applicationId)
+        {
+            var application = await _db.Applications
+                .FirstOrDefaultAsync(a => a.Id == applicationId);
+
+            if (application is null)
+            {
+                _logger.LogWarning(
+                    "GenerateForBackgroundAsync: application {ApplicationId} not found — skipping.",
+                    applicationId);
+                throw new KeyNotFoundException($"Application {applicationId} not found.");
+            }
+
+            var profile = await FetchProfileAsync(application.UserId);
+
+            return await RunGenerationPipelineAsync(application, profile);
+        }
+
+        // ── TASK 3: List all applications for a user (lightweight) ───────────
+
+        public async Task<List<JobApplicationListDto>> ListAsync(Guid userId)
+        {
+            return await _db.Applications
+                .Where(a => a.UserId == userId)
+                .OrderByDescending(a => a.CreatedAt)
+                .Select(a => new JobApplicationListDto
+                {
+                    Id = a.Id,
+                    JobTitle = a.JobTitle,
+                    CompanyName = a.CompanyName,
+                    Status = a.Status,
+                    CreatedAt = a.CreatedAt
+                })
+                .ToListAsync();
         }
 
         /// <summary>
         /// Returns the current status of an application for the given user.
-        /// Returns <c>null</c> if the application does not exist or belongs to another user.
+        /// Returns <c>null</c> if not found or belongs to another user.
         /// </summary>
         public async Task<ApplicationStatusResponse?> GetStatusAsync(Guid userId, Guid applicationId)
         {
@@ -81,7 +150,7 @@ namespace ResuMatch.Application
             return new ApplicationStatusResponse
             {
                 ApplicationId = application.Id,
-                Status        = application.Status
+                Status = application.Status
             };
         }
 
@@ -95,126 +164,159 @@ namespace ResuMatch.Application
                 .FirstOrDefaultAsync(a => a.Id == applicationId && a.UserId == userId);
         }
 
-        // ── TASK 2: Run AI generation on an existing application ──────────────
+        // ── Private: core AI pipeline ─────────────────────────────────────────
 
-        public async Task<GenerateResponse> GenerateAsync(Guid userId, Guid applicationId)
+        /// <summary>
+        /// Runs the full two-agent pipeline: ResumeAgent → CoverLetterAgent.
+        /// Persists results and status regardless of success or failure.
+        /// </summary>
+        private async Task<GenerateResponse> RunGenerationPipelineAsync(
+            JobApplication application,
+            UserProfile profile)
         {
-            // Single query: fetch application and verify ownership in one shot
-            var application = await _db.Applications
-                .FirstOrDefaultAsync(a => a.Id == applicationId && a.UserId == userId);
+            var userPrompt = PromptBuilder.BuildResumeUserPrompt(
+                profile,
+                application.JobTitle,
+                application.CompanyName,
+                application.JobDescription);
 
-            if (application == null)
-                throw new KeyNotFoundException($"Application {applicationId} not found.");
+            try
+            {
+                _logger.LogInformation(
+                    "Starting AI generation for application {ApplicationId}.", application.Id);
 
-            // Fetch the user's profile with all related data (one query with eager loading)
+                // Step 1 — Resume agent produces tailored JSON
+                var resumeJson = await _resumeAgent.Run(userPrompt);
+
+                // Step 2 — Deserialize LLM output and merge with profile contact details
+                var resumeData = MergeTailoredResumeData(resumeJson, profile);
+
+                // Step 3 — Cover letter agent uses the tailored resume JSON as context
+                var coverLetter = await _coverLetterAgent.Run(resumeJson, application.JobDescription);
+
+                // Step 4 — Persist
+                application.TailoredResumeJson = resumeJson;
+                application.CoverLetter = coverLetter;
+                application.Status = JobApplicationStatus.Completed;
+                await _db.SaveChangesAsync();
+
+                _logger.LogInformation(
+                    "AI generation completed for application {ApplicationId}.", application.Id);
+
+                return new GenerateResponse
+                {
+                    Resume = resumeJson,
+                    CoverLetter = coverLetter
+                };
+            }
+            catch (JsonException ex)
+            {
+                _logger.LogError(ex,
+                    "Failed to deserialize LLM resume output for application {ApplicationId}.",
+                    application.Id);
+
+                application.Status = JobApplicationStatus.Failed;
+                await _db.SaveChangesAsync(CancellationToken.None);
+                throw new InvalidOperationException(
+                    "The AI agent returned an invalid JSON response. Please retry.", ex);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "AI generation failed for application {ApplicationId}.", application.Id);
+
+                application.Status = JobApplicationStatus.Failed;
+                await _db.SaveChangesAsync(CancellationToken.None);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Fetches the user profile with all related data in a single query.
+        /// </summary>
+        private async Task<UserProfile> FetchProfileAsync(Guid userId)
+        {
             var profile = await _db.Profiles
                 .Include(p => p.WorkExperiences)
                 .Include(p => p.Educations)
                 .FirstOrDefaultAsync(p => p.UserId == userId);
 
-            if (profile == null)
-                throw new InvalidOperationException("User profile not found. Please complete your profile before generating.");
+            if (profile is not null) return profile;
 
-            // Convert structured profile into a readable string for the LLM agents
-            var profileText = SerializeProfile(profile);
-
-            try
-            {
-                // Run both agents — resume first, then cover letter uses the tailored resume
-                var tailoredResume = await _resumeAgent.Run(profileText, application.JobDescription);
-                var coverLetter    = await _coverLetterAgent.Run(tailoredResume, application.JobDescription);
-
-                application.TailoredResumeJson = tailoredResume;
-                application.CoverLetter        = coverLetter;
-                application.Status             = JobApplicationStatus.Completed;
-
-                await _db.SaveChangesAsync();
-
-                return new GenerateResponse
-                {
-                    Resume      = tailoredResume,
-                    CoverLetter = coverLetter
-                };
-            }
-            catch
-            {
-                // Persist failure status so the UI can surface it and allow retry
-                application.Status = JobApplicationStatus.Failed;
-                await _db.SaveChangesAsync();
-                throw;
-            }
+            _logger.LogWarning("Profile not found for user {UserId}.", userId);
+            throw new InvalidOperationException(
+                "User profile not found. Please complete your profile before generating.");
         }
 
-        // ── TASK 3: List all applications for a user (lightweight) ────────────
+        // Add these to ApplicationService.cs
 
-        public async Task<List<JobApplicationListDto>> ListAsync(Guid userId)
+        /// <summary>
+        /// Retrieves and deserializes the stored resume JSON for file generation.
+        /// Called by the background service after GenerateForBackgroundAsync completes.
+        /// </summary>
+        public async Task<TailoredResumeData> GetTailoredResumeDataAsync(Guid applicationId)
         {
-            return await _db.Applications
-                .Where(a => a.UserId == userId)
-                .OrderByDescending(a => a.CreatedAt)
-                .Select(a => new JobApplicationListDto
-                {
-                    Id          = a.Id,
-                    JobTitle    = a.JobTitle,
-                    CompanyName = a.CompanyName,
-                    Status      = a.Status,
-                    CreatedAt   = a.CreatedAt
-                })
-                .ToListAsync();
+            var application = await _db.Applications
+                .FirstOrDefaultAsync(a => a.Id == applicationId);
+
+            if (application?.TailoredResumeJson is null)
+                throw new InvalidOperationException(
+                    $"No tailored resume JSON found for application {applicationId}.");
+
+            var profile = await FetchProfileAsync(application.UserId);
+
+            return MergeTailoredResumeData(application.TailoredResumeJson, profile);
         }
 
-        // ── Private: Convert UserProfile entity to a structured LLM prompt string ──
-
-        private static string SerializeProfile(UserProfile profile)
+        /// <summary>
+        /// Persists the generated file paths back to the application record.
+        /// </summary>
+        public async Task PersistFilePathsAsync(Guid applicationId, string resumePath, string coverLetterPath)
         {
-            var sb = new StringBuilder();
+            var application = await _db.Applications
+                .FirstOrDefaultAsync(a => a.Id == applicationId);
 
-            sb.AppendLine("=== CANDIDATE PROFILE ===");
-            sb.AppendLine();
+            if (application is null) return;
 
-            if (!string.IsNullOrWhiteSpace(profile.Summary))
+            application.ResumePath = resumePath;
+            application.CoverLetterPath = coverLetterPath;
+            await _db.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// Deserializes the raw LLM JSON string into <see cref="LlmResumeOutput"/>
+        /// then merges with contact details from the user's profile to produce
+        /// a <see cref="TailoredResumeData"/> ready for PDF generation.
+        /// </summary>
+        private static TailoredResumeData MergeTailoredResumeData(string resumeJson, UserProfile profile)
+        {
+            var llmOutput = JsonSerializer.Deserialize<LlmResumeOutputDto>(resumeJson)
+                ?? throw new JsonException("LLM resume output deserialized to null.");
+
+            return new TailoredResumeData
             {
-                sb.AppendLine("PROFESSIONAL SUMMARY:");
-                sb.AppendLine(profile.Summary);
-                sb.AppendLine();
-            }
+                // Contact details always come from the trusted profile, never the LLM
+                FullName = profile.FullName,
+                Email = profile.User.Email,
+                Phone = profile.Phone,
 
-            if (profile.Skills?.Count > 0)
-            {
-                sb.AppendLine("SKILLS:");
-                sb.AppendLine(string.Join(", ", profile.Skills));
-                sb.AppendLine();
-            }
-
-            if (profile.WorkExperiences?.Count > 0)
-            {
-                sb.AppendLine("WORK EXPERIENCE:");
-                foreach (var w in profile.WorkExperiences)
+                // AI-tailored content
+                Summary = llmOutput.Summary,
+                Skills = llmOutput.Skills,
+                Experiences = llmOutput.Experiences.Select(e => new ResumeExperienceEntry
                 {
-                    var end = w.IsCurrent
-                        ? "Present"
-                        : $"{w.EndMonth:D2}/{w.EndYear}";
-                    sb.AppendLine($"- {w.JobTitle} at {w.CompanyName} ({w.StartMonth:D2}/{w.StartYear} – {end})");
-                    foreach (var bullet in w.BulletPoints)
-                        sb.AppendLine($"  • {bullet}");
-                }
-                sb.AppendLine();
-            }
-
-            if (profile.Educations?.Count > 0)
-            {
-                sb.AppendLine("EDUCATION:");
-                foreach (var e in profile.Educations)
+                    JobTitle = e.JobTitle,
+                    Company = e.CompanyName,
+                    Duration = e.Duration,
+                    Bullets = e.Bullets
+                }).ToList(),
+                Education = llmOutput.Educations.Select(e => new ResumeEducationEntry
                 {
-                    var end = e.EndMonth.HasValue
-                        ? $"{e.EndMonth:D2}/{e.EndYear}"
-                        : "Present";
-                    sb.AppendLine($"- {e.ProgrammeName}, {e.InstitutionName} ({e.StartMonth:D2}/{e.StartYear} – {end})");
-                }
-                sb.AppendLine();
-            }
-
-            return sb.ToString();
+                    Degree = e.ProgrammeName,
+                    Institution = e.InstitutionName,
+                    Year = e.Duration
+                }).ToList()
+            };
         }
     }
 }

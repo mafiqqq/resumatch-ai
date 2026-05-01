@@ -19,6 +19,7 @@ export const applicationsService = {
   baseUrl: API_BASE_URL,
 
   async create(data: CreateApplicationRequest): Promise<CreateApplicationResponse> {
+    console.log("Creating application with data:", JSON.stringify(data));
     const res = await fetch(`${API_BASE_URL}/api/applications`, {
       method: "POST",
       headers: JSON_HEADERS,

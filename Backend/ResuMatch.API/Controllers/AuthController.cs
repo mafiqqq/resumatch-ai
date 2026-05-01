@@ -29,6 +29,10 @@ namespace ResuMatch.API.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] AuthRequest req)
         {
+            var existingUser = await _db.Users.AnyAsync(x => x.Email == req.Email);
+            if (existingUser)
+                return Conflict(new { error = "Email is already registered" });
+
             var user = new User
             {
                 Id = Guid.NewGuid(),

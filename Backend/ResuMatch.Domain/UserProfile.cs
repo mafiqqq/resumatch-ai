@@ -11,6 +11,9 @@ namespace ResuMatch.Domain
         public Guid UserId { get; set; }
         public User User { get; set; } = null!;
 
+        public string FullName { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
+
         public string Summary { get; set; } = string.Empty;
 
         // Stored as text[] (Npgsql) / JSON (in-memory) — always read/written as a whole

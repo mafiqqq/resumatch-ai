@@ -12,8 +12,13 @@ namespace ResuMatch.Infrastructure
         public DbSet<Education> Educations { get; set; }
         public DbSet<JobApplication> Applications { get; set; }
 
-        public AppDbContext(DbContextOptions<AppDbContext> options)
-            : base(options) { }
+        private readonly Microsoft.Extensions.Configuration.IConfiguration _config;
+
+        public AppDbContext(DbContextOptions<AppDbContext> options, Microsoft.Extensions.Configuration.IConfiguration config)
+            : base(options)
+        {
+            _config = config;
+        }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -31,6 +36,20 @@ namespace ResuMatch.Infrastructure
             modelBuilder.Entity<UserProfile>()
                 .HasIndex(p => p.UserId)
                 .IsUnique();
+
+            // Set up column-level encryption for the Phone number
+            var encryptionKey = _config["Encryption:Key"];
+            if (!string.IsNullOrEmpty(encryptionKey))
+            {
+                var phoneConverter = new Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<string, string>(
+                    v => AesEncryptionHelper.Encrypt(v, encryptionKey),
+                    v => AesEncryptionHelper.Decrypt(v, encryptionKey)
+                );
+
+                modelBuilder.Entity<UserProfile>()
+                    .Property(p => p.Phone)
+                    .HasConversion(phoneConverter);
+            }
 
             // Note: Npgsql automatically maps List<string> → text[] with no extra config needed.
 

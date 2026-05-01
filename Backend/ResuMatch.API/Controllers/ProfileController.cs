@@ -37,6 +37,9 @@ namespace ResuMatch.API.Controllers
         private static UserProfileDto MapProfile(UserProfile profile) => new()
         {
             Id = profile.Id,
+            FullName = profile.FullName,
+            Email = profile.User?.Email ?? string.Empty,
+            Phone = profile.Phone,
             Summary = profile.Summary,
             Skills = profile.Skills,
             WorkExperiences = profile.WorkExperiences
@@ -78,6 +81,7 @@ namespace ResuMatch.API.Controllers
             var userId = GetUserId();
 
             var profile = await _db.Profiles
+                .Include(p => p.User)
                 .Include(p => p.WorkExperiences)
                 .Include(p => p.Educations)
                 .FirstOrDefaultAsync(p => p.UserId == userId);
@@ -91,6 +95,39 @@ namespace ResuMatch.API.Controllers
             }
 
             return Ok(MapProfile(profile));
+        }
+
+        // ── PUT /api/profile/basic-info ───────────────────────────────────────
+
+        /// <summary>Updates FullName, Phone, and Email.</summary>
+        [HttpPut("basic-info")]
+        public async Task<IActionResult> UpdateBasicInfo([FromBody] UpdateBasicInfoDto dto)
+        {
+            var userId = GetUserId();
+
+            var profile = await _db.Profiles
+                .Include(p => p.User)
+                .FirstOrDefaultAsync(p => p.UserId == userId);
+
+            if (profile == null)
+                return NotFound(new { error = "Profile not found. Call GET /api/profile first." });
+
+            profile.FullName = dto.FullName;
+            profile.Phone = dto.Phone;
+            
+            if (profile.User != null)
+            {
+                profile.User.Email = dto.Email;
+            }
+
+            await _db.SaveChangesAsync();
+
+            return Ok(new
+            {
+                fullName = profile.FullName,
+                email = profile.User?.Email,
+                phone = profile.Phone
+            });
         }
 
         // ── PUT /api/profile/summary ──────────────────────────────────────────

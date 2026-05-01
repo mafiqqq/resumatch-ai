@@ -74,10 +74,20 @@ namespace ResuMatch.Application.DTOs
     public class UserProfileDto
     {
         public Guid Id { get; set; }
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
         public string Summary { get; set; } = string.Empty;
         public List<string> Skills { get; set; } = new();
         public List<WorkExperienceDto> WorkExperiences { get; set; } = new();
         public List<EducationDto> Educations { get; set; } = new();
+    }
+
+    public class UpdateBasicInfoDto
+    {
+        [Required] public string FullName { get; set; } = string.Empty;
+        [Required] public string Email { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
     }
 
     public class UpdateSummaryDto
