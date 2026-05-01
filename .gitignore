@@ -1,0 +1,63 @@
+############################
+# .NET / ASP.NET Core
+############################
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build results
+Debug/
+Release/
+x64/
+x86/
+[Bb]uild/
+[Dd]ebug*/
+[Rr]elease*/
+
+# Logs
+*.log
+
+# ASP.NET Scaffolding
+ScaffoldingReadMe.txt
+
+# Rider / VSCode
+.idea/
+.vscode/
+
+############################
+# Node / React
+############################
+node_modules/
+dist/
+build/
+.npm/
+.cache/
+coverage/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+############################
+# Environment files
+############################
+.env
+.env.*
+!.env.example
+
+############################
+# OS files
+############################
+.DS_Store
+Thumbs.db
+
+############################
+# Misc
+############################
+*.swp
+*.tmp
