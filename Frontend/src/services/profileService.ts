@@ -37,10 +37,19 @@ export interface EducationDto {
 
 export interface UserProfileDto {
   id: string;
+  fullName: string;
+  email: string;
+  phone: string;
   summary: string;
   skills: string[];
   workExperiences: WorkExperienceDto[];
   educations: EducationDto[];
+}
+
+export interface BasicInfoDto {
+  fullName: string;
+  email: string;
+  phone: string;
 }
 
 // ── API calls ──────────────────────────────────
@@ -53,8 +62,17 @@ export const profileService = {
     return handleResponse<UserProfileDto>(res);
   },
 
+  async updateBasicInfo(data: BasicInfoDto): Promise<void> {
+    const res = await fetch(`${API_BASE_URL}/api/profile/basic-info`, {
+      method: "PUT",
+      headers: JSON_HEADERS, credentials: CREDENTIALS,
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(await res.text() || "Failed to update profile");
+  },
+
   async updateSummary(profileId: string, summary: string): Promise<void> {
-    const res = await fetch(`${API_BASE_URL}/api/profile/summary/${profileId}`, {
+    const res = await fetch(`${API_BASE_URL}/api/profile/summary`, {
       method: "PUT",
       headers: JSON_HEADERS, credentials: CREDENTIALS,
       body: JSON.stringify({ summary }),

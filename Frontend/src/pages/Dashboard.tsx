@@ -3,18 +3,12 @@ import { FileText, Briefcase, TrendingUp, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import RecentApplicationsList from "@/components/dashboard/RecentApplicationsList";
 
 const stats = [
   { label: "Total Applications", value: "12", icon: Briefcase, change: "+3 this week" },
   { label: "Resumes Generated", value: "8", icon: FileText, change: "+2 this week" },
   { label: "Avg Match Score", value: "92%", icon: TrendingUp, change: "+5% improvement" },
-];
-
-const recentApps = [
-  { title: "Senior Frontend Engineer", company: "Google", date: "2 hours ago", status: "Tailored" },
-  { title: "Staff Engineer", company: "Stripe", date: "1 day ago", status: "Tailored" },
-  { title: "Full Stack Developer", company: "Vercel", date: "3 days ago", status: "Draft" },
-  { title: "React Developer", company: "Meta", date: "5 days ago", status: "Tailored" },
 ];
 
 export default function Dashboard() {
@@ -45,25 +39,11 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {/* Recent */}
-        <div className="glass-card">
-          <div className="p-4 sm:p-5 border-b border-border/30">
-            <h2 className="text-lg font-semibold">Recent Applications</h2>
-          </div>
-          <div className="divide-y divide-border/30">
-            {recentApps.map((app) => (
-              <div key={app.title + app.company} className="p-4 sm:p-5 flex items-center justify-between hover:bg-muted/30 transition-colors">
-                <div className="min-w-0 flex-1 mr-3">
-                  <div className="font-medium text-sm truncate">{app.title}</div>
-                  <div className="text-xs text-muted-foreground">{app.company} · {app.date}</div>
-                </div>
-                <span className={`text-xs px-2.5 py-1 rounded-full font-medium shrink-0 ${
-                  app.status === "Tailored" ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
-                }`}>{app.status}</span>
-              </div>
-            ))}
-          </div>
+        {/* Recent Applications */}
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">Recent Applications</h2>
         </div>
+        <RecentApplicationsList />
       </div>
     </DashboardLayout>
   );

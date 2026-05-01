@@ -7,6 +7,7 @@ import SummarySection from "@/components/profile/SummarySection";
 import ExperienceSection from "@/components/profile/ExperienceSection";
 import EducationSection from "@/components/profile/EducationSection";
 import SkillsSection from "@/components/profile/SkillsSection";
+import BasicInfoSection from "@/components/profile/BasicInfoSection";
 
 export default function Profile() {
   const [profile, setProfile] = useState<UserProfileDto | null>(null);
@@ -60,6 +61,14 @@ export default function Profile() {
         <div className="mb-8">
           <h1 className="text-2xl font-bold">Master Profile</h1>
           <p className="text-muted-foreground text-sm mt-1">Build your profile once, tailor it to every job.</p>
+        </div>
+
+        <div className="mb-6">
+          <BasicInfoSection
+            initialFullName={profile.fullName ?? ""}
+            initialEmail={profile.email ?? ""}
+            initialPhone={profile.phone ?? ""}
+          />
         </div>
 
         <Tabs defaultValue="experience" className="w-full">

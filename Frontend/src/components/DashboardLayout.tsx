@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LayoutDashboard, User, PlusCircle, FileText, BarChart3, Menu, LogOut, Sun, Moon, X } from "lucide-react";
+import { LayoutDashboard, User, PlusCircle, BarChart3, Menu, LogOut, Sun, Moon, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -9,7 +9,6 @@ const navItems = [
   { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { title: "Profile", path: "/profile", icon: User },
   { title: "New Application", path: "/apply", icon: PlusCircle },
-  { title: "Results", path: "/results", icon: FileText },
   { title: "Analytics", path: "/analytics", icon: BarChart3 },
 ];
 
