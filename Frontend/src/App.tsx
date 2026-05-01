@@ -11,7 +11,7 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import Apply from "./pages/Apply";
-import Results from "./pages/Results";
+
 import CoverLetter from "./pages/CoverLetter";
 import Analytics from "./pages/Analytics";
 import NotFound from "./pages/NotFound";
@@ -35,7 +35,7 @@ const App = () => (
               <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
               <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/apply" element={<ProtectedRoute><Apply /></ProtectedRoute>} />
-              <Route path="/results" element={<ProtectedRoute><Results /></ProtectedRoute>} />
+              
               <Route path="/cover-letter" element={<ProtectedRoute><CoverLetter /></ProtectedRoute>} />
               <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
 
