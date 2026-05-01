@@ -13,6 +13,15 @@ export interface CreateApplicationResponse {
   status: ApplicationStatus;
 }
 
+export interface JobApplicationListItem {
+  id: string;
+  jobTitle: string | null;
+  companyName: string | null;
+  status: string;
+  createdAt: string;
+  jobDescription?: string;
+}
+
 const JSON_HEADERS: HeadersInit = { "Content-Type": "application/json" };
 
 export const applicationsService = {
