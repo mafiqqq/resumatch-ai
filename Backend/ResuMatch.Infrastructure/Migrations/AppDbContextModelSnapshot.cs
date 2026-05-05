@@ -84,6 +84,9 @@ namespace ResuMatch.Infrastructure.Migrations
                     b.Property<string>("JobTitle")
                         .HasColumnType("text");
 
+                    b.Property<string>("QualityWarning")
+                        .HasColumnType("text");
+
                     b.Property<string>("ResumePath")
                         .HasColumnType("text");
 

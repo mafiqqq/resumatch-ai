@@ -49,6 +49,9 @@ namespace ResuMatch.Domain
 
         /// <summary>UTC timestamp of when the application record was first created.</summary>
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        /// <summary>Stores warnings or quality feedback from the AI generation pipeline.</summary>
+        public string? QualityWarning { get; set; }
     }
 
     /// <summary>

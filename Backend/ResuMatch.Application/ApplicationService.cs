@@ -19,6 +19,7 @@ namespace ResuMatch.Application
     {
         private readonly ResumeAgent _resumeAgent;
         private readonly CoverLetterAgent _coverLetterAgent;
+        private readonly ResumeQualityValidator _validator;
         private readonly IAppDbContext _db;
         private readonly IApplicationQueue _queue;
         private readonly ILogger<ApplicationService> _logger;
@@ -26,12 +27,14 @@ namespace ResuMatch.Application
         public ApplicationService(
             ResumeAgent resumeAgent,
             CoverLetterAgent coverLetterAgent,
+            ResumeQualityValidator validator,
             IAppDbContext db,
             IApplicationQueue queue,
             ILogger<ApplicationService> logger)
         {
             _resumeAgent = resumeAgent;
             _coverLetterAgent = coverLetterAgent;
+            _validator = validator;
             _db = db;
             _queue = queue;
             _logger = logger;
@@ -174,19 +177,66 @@ namespace ResuMatch.Application
             JobApplication application,
             UserProfile profile)
         {
-            var userPrompt = PromptBuilder.BuildResumeUserPrompt(
-                profile,
-                application.JobTitle,
-                application.CompanyName,
-                application.JobDescription);
-
             try
             {
                 _logger.LogInformation(
                     "Starting AI generation for application {ApplicationId}.", application.Id);
 
-                // Step 1 — Resume agent produces tailored JSON
-                var resumeJson = await _resumeAgent.Run(userPrompt);
+                // Step 0 — Extract JD keywords for validation (simple extraction — top words from JD, no LLM call)
+                // Split jobDescription by whitespace and punctuation, filter to words 4+ chars, 
+                // take distinct top 20 as the keyword list for validation purposes only
+                var jdKeywords = application.JobDescription
+                    .Split(new[] { ' ', '\n', '\r', ',', '.', ';', ':', '(', ')', '-' }, 
+                           StringSplitOptions.RemoveEmptyEntries)
+                    .Where(w => w.Length >= 4)
+                    .Select(w => w.ToLower().Trim())
+                    .Distinct()
+                    .Take(20)
+                    .ToList();
+
+                const int maxRetries = 2;
+                string resumeJson = null!;
+                ValidationResult validation = null!;
+                string bestResumeJson = null!;
+                double bestCoverage = -1;
+
+                // Step 1 — Resume agent produces tailored JSON with retry loop
+                for (int attempt = 0; attempt <= maxRetries; attempt++)
+                {
+                    string userPrompt;
+                    
+                    if (attempt == 0)
+                    {
+                        userPrompt = PromptBuilder.BuildResumeUserPrompt(
+                            profile, application.JobTitle!, application.CompanyName!, application.JobDescription);
+                    }
+                    else
+                    {
+                        var feedback = string.Join("\n", validation.Issues.Select(i => $"- {i}"));
+                        userPrompt = PromptBuilder.BuildResumeRetryPrompt(
+                            profile, application.JobTitle!, application.CompanyName!, 
+                            application.JobDescription, resumeJson, feedback);
+                            
+                        _logger.LogInformation(
+                            "Retry attempt {Attempt} for application {ApplicationId}. Issues: {Issues}",
+                            attempt, application.Id, feedback);
+                    }
+
+                    resumeJson = await _resumeAgent.Run(userPrompt);
+                    validation = _validator.Validate(resumeJson, jdKeywords);
+                    
+                    // Track best attempt by keyword coverage
+                    if (validation.KeywordCoveragePercent > bestCoverage)
+                    {
+                        bestCoverage = validation.KeywordCoveragePercent;
+                        bestResumeJson = resumeJson;
+                    }
+                    
+                    if (validation.IsAcceptable) break;
+                }
+
+                // Use best attempt regardless of final validation result
+                resumeJson = bestResumeJson;
 
                 // Step 2 — Deserialize LLM output and merge with profile contact details
                 var resumeData = MergeTailoredResumeData(resumeJson, profile);
@@ -198,6 +248,7 @@ namespace ResuMatch.Application
                 application.TailoredResumeJson = resumeJson;
                 application.CoverLetter = coverLetter;
                 application.Status = JobApplicationStatus.Completed;
+                application.QualityWarning = validation.IsAcceptable ? null : validation.QualityWarning;
                 await _db.SaveChangesAsync();
 
                 _logger.LogInformation(
@@ -237,6 +288,7 @@ namespace ResuMatch.Application
         private async Task<UserProfile> FetchProfileAsync(Guid userId)
         {
             var profile = await _db.Profiles
+                .Include(p => p.User)
                 .Include(p => p.WorkExperiences)
                 .Include(p => p.Educations)
                 .FirstOrDefaultAsync(p => p.UserId == userId);

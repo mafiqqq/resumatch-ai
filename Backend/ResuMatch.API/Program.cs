@@ -6,13 +6,30 @@ using Microsoft.OpenApi.Models;
 using QuestPDF.Infrastructure;
 using ResuMatch.Application;
 using ResuMatch.Infrastructure;
+using Serilog;
 
 // Configure QuestPDF community license (free for open-source / personal projects).
 QuestPDF.Settings.License = LicenseType.Community;
 
-var builder = WebApplication.CreateBuilder(args);
+// Initial bootstrap logger
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
 
-// Add services to the container.
+try
+{
+    Log.Information("Starting web host");
+    var builder = WebApplication.CreateBuilder(args);
+
+    // Full Serilog configuration from appsettings.json
+    builder.Host.UseSerilog((context, services, configuration) => configuration
+        .ReadFrom.Configuration(context.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext()
+        .WriteTo.Console()
+        .WriteTo.File("logs/app-.log", rollingInterval: RollingInterval.Day));
+
+    // Add services to the container.
 builder.Services.AddControllers();
 
 // Configure CORS for the Vite React App
@@ -44,6 +61,7 @@ builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<LlmExecutor>();
 builder.Services.AddScoped<ResumeAgent>();
 builder.Services.AddScoped<CoverLetterAgent>();
+builder.Services.AddSingleton<ResumeQualityValidator>();
 builder.Services.AddScoped<ApplicationService>();
 
 // Background job queue + SSE notifier (singletons — shared across all requests)
@@ -51,6 +69,7 @@ builder.Services.AddScoped<ApplicationService>();
 builder.Services.AddSingleton<ApplicationQueue>();
 builder.Services.AddSingleton<IApplicationQueue>(sp => sp.GetRequiredService<ApplicationQueue>());
 builder.Services.AddSingleton<IStatusNotifier, StatusNotifier>();
+builder.Services.AddHostedService<StartupRecoveryService>();
 builder.Services.AddHostedService<ApplicationProcessingService>();
 
 // File generators — singleton because they are stateless after construction.
@@ -143,6 +162,15 @@ app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapControllers();
+    app.MapControllers();
 
-app.Run();
+    app.Run();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Host terminated unexpectedly");
+}
+finally
+{
+    Log.CloseAndFlush();
+}

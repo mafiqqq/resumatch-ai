@@ -20,6 +20,7 @@ x86/
 
 # Logs
 *.log
+logs/
 
 # ASP.NET Scaffolding
 ScaffoldingReadMe.txt
@@ -42,6 +43,12 @@ coverage/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+############################
+# Vite temp files
+############################
+*.timestamp-*.mjs
+*.timestamp-*.js
 
 ############################
 # Environment files
