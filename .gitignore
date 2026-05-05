@@ -25,6 +25,9 @@ logs/
 # ASP.NET Scaffolding
 ScaffoldingReadMe.txt
 
+# ASP.NET Core generated storage
+storage/
+
 # Rider / VSCode
 .idea/
 .vscode/
