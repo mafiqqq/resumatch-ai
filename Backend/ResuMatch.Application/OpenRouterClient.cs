@@ -11,36 +11,58 @@ namespace ResuMatch.Application
     {
         private readonly HttpClient _http;
 
+        private readonly IConfiguration _config;
         public OpenRouterClient(HttpClient http, IConfiguration config)
         {
             _http = http;
+            _config = config;
+            
+            var apiKey = _config["OpenRouter:ApiKey"] 
+                ?? throw new Exception("OpenRouter:ApiKey not found in configuration.");
+
             _http.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", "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");
+                new AuthenticationHeaderValue("Bearer", apiKey);
         }
 
         public async Task<string> SendAsync(object payload)
         {
             var json = JsonConvert.SerializeObject(payload);
+            const int maxRetries = 3;
+            int delayMs = 2000; // Start with 2s delay for free models
 
-            var res = await _http.PostAsync(
-                "https://openrouter.ai/api/v1/chat/completions",
-                new StringContent(json, Encoding.UTF8, "application/json"));
+            for (int attempt = 1; attempt <= maxRetries; attempt++)
+            {
+                var res = await _http.PostAsync(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    new StringContent(json, Encoding.UTF8, "application/json"));
 
-            res.EnsureSuccessStatusCode();
+                if (res.StatusCode == System.Net.HttpStatusCode.TooManyRequests) // 429
+                {
+                    if (attempt == maxRetries) throw new Exception("OpenRouter Rate Limit exceeded after multiple retries.");
+                    
+                    await Task.Delay(delayMs);
+                    delayMs *= 2; // Exponential backoff
+                    continue;
+                }
 
-            var result = await res.Content.ReadAsStringAsync();
-            var parsed = JsonConvert.DeserializeObject<OpenRouterResponse>(result);
-            
-            // 🔴 Handle API error
-            if (parsed?.Error != null)
-                throw new Exception($"OpenRouter Error: {parsed.Error.Message}");
+                res.EnsureSuccessStatusCode();
 
-            // 🔴 Handle missing data
-            if (parsed?.Choices == null || parsed.Choices.Count == 0)
-                throw new Exception("No choices returned from OpenRouter");
+                var result = await res.Content.ReadAsStringAsync();
+                var parsed = JsonConvert.DeserializeObject<OpenRouterResponse>(result);
+                
+                // 🔴 Handle API error
+                if (parsed?.Error != null)
+                    throw new Exception($"OpenRouter Error: {parsed.Error.Message}");
 
-            return parsed.Choices[0].Message?.Content
-                ?? throw new Exception("Message content is null");
+                // 🔴 Handle missing data
+                if (parsed?.Choices == null || parsed.Choices.Count == 0)
+                    throw new Exception("No choices returned from OpenRouter");
+
+                return parsed.Choices[0].Message?.Content
+                    ?? throw new Exception("Message content is null");
+            }
+
+            throw new Exception("OpenRouter request failed.");
         }
     }
 

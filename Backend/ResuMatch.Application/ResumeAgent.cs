@@ -130,7 +130,7 @@ Return ONLY valid JSON. No markdown fences. No explanation. No preamble. No trai
 
             var payload = new
             {
-                model = "meta-llama/llama-3.3-70b-instruct:free",
+                model = "tencent/hy3-preview:free",
                 messages = new[]
                 {
                     new { role = "system", content = systemPrompt },

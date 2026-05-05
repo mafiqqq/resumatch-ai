@@ -77,7 +77,10 @@ builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection("Sto
 builder.Services.AddSingleton<IResumeFileGenerator, ResumeFileGenerator>();
 builder.Services.AddSingleton<ICoverLetterFileGenerator, CoverLetterFileGenerator>();
 
-builder.Services.AddHttpClient<OpenRouterClient>();
+builder.Services.AddHttpClient<OpenRouterClient>(client =>
+{
+    client.Timeout = TimeSpan.FromMinutes(5);
+});
 
 var jwtSecret = builder.Configuration["Jwt:Key"];
 var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
