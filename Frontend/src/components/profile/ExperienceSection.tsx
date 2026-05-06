@@ -182,14 +182,13 @@ export default function ExperienceSection({ initialExperiences, onRefresh }: Pro
             </div>
 
             {/* Actions */}
-            <div className="flex justify-between items-center pt-2 border-t border-border/20">
+            <div className="flex justify-between items-center pt-3 border-t border-border/20 gap-3">
+              <Button onClick={() => handleSave(exp)} disabled={savingId === exp.id}>
+                {savingId === exp.id ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Saving…</> : "Save Changes"}
+              </Button>
               <button onClick={() => handleDelete(exp.id)} className="text-xs text-muted-foreground hover:text-destructive transition-colors">
                 Delete
               </button>
-              <Button variant="outline" size="sm" onClick={() => handleSave(exp)} disabled={savingId === exp.id}>
-                {savingId === exp.id ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Save className="h-4 w-4 mr-1" />}
-                Save
-              </Button>
             </div>
           </div>
         ))}

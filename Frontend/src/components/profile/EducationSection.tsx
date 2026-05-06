@@ -127,14 +127,13 @@ export default function EducationSection({ initialEducation, onRefresh }: Props)
                 {years.map((y) => <option key={y} value={y}>{y}</option>)}
               </select>
             </div>
-            <div className="flex justify-between items-center pt-2 border-t border-border/20">
+            <div className="flex justify-between items-center pt-3 border-t border-border/20 gap-3">
+              <Button onClick={() => handleSave(edu)} disabled={savingId === edu.id}>
+                {savingId === edu.id ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Saving…</> : "Save Changes"}
+              </Button>
               <button onClick={() => handleDelete(edu.id)} className="text-xs text-muted-foreground hover:text-destructive transition-colors">
                 Delete
               </button>
-              <Button variant="outline" size="sm" onClick={() => handleSave(edu)} disabled={savingId === edu.id}>
-                {savingId === edu.id ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Save className="h-4 w-4 mr-1" />}
-                Save
-              </Button>
             </div>
           </div>
         ))}

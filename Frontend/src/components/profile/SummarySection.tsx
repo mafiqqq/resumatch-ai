@@ -31,19 +31,18 @@ export default function SummarySection({ profileId, initialSummary }: Props) {
 
   return (
     <div className="glass-card p-4 sm:p-6">
-      <div className="flex items-center justify-between mb-3">
-        <label className="text-sm font-semibold">Professional Summary</label>
-        <Button variant="outline" size="sm" onClick={handleSave} disabled={saving}>
-          {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Save className="h-4 w-4 mr-1" />}
-          Save
-        </Button>
-      </div>
+      <label className="text-sm font-semibold mb-3 block">Professional Summary</label>
       <textarea
         value={summary}
         onChange={(e) => setSummary(e.target.value)}
         rows={4}
         className="w-full bg-muted/50 rounded-xl border border-border/50 p-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none"
       />
+      <div className="flex justify-start mt-4">
+        <Button onClick={handleSave} disabled={saving}>
+          {saving ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Saving…</> : "Save Changes"}
+        </Button>
+      </div>
     </div>
   );
 }

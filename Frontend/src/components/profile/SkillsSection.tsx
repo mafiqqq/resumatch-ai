@@ -39,13 +39,7 @@ export default function SkillsSection({ initialSkills }: Props) {
 
   return (
     <div className="glass-card p-4 sm:p-6">
-      <div className="flex items-center justify-between mb-3">
-        <label className="text-sm font-semibold">Skills</label>
-        <Button variant="outline" size="sm" onClick={handleSave} disabled={saving}>
-          {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Save className="h-4 w-4 mr-1" />}
-          Save
-        </Button>
-      </div>
+      <label className="text-sm font-semibold mb-3 block">Skills</label>
       <div className="flex flex-wrap gap-2 mb-3">
         {skills.map((s) => (
           <span key={s} className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-primary/15 text-primary">
@@ -65,6 +59,11 @@ export default function SkillsSection({ initialSkills }: Props) {
           className="flex-1 bg-muted/50 rounded-lg border border-border/50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
         />
         <Button variant="outline" size="sm" onClick={addSkill}>Add</Button>
+      </div>
+      <div className="flex justify-start mt-4">
+        <Button onClick={handleSave} disabled={saving}>
+          {saving ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Saving…</> : "Save Changes"}
+        </Button>
       </div>
     </div>
   );
