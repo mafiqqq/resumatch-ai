@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, Save, Loader2, GraduationCap } from "lucide-react";
+import { Plus, Loader2, GraduationCap } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { profileService, type EducationDto } from "@/services/profileService";
 

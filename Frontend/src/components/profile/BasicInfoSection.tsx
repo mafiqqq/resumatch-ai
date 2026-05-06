@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Lock, Loader2, Save } from "lucide-react";
+import { Lock, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { profileService } from "@/services/profileService";
 
