@@ -166,6 +166,27 @@ namespace ResuMatch.Application
             return await _db.Applications
                 .FirstOrDefaultAsync(a => a.Id == applicationId && a.UserId == userId);
         }
+        
+        /// <summary>
+        /// Retrieves the full application details mapped to a DTO.
+        /// </summary>
+        public async Task<JobApplicationDetailDto?> GetDetailAsync(Guid userId, Guid applicationId)
+        {
+            var application = await _db.Applications
+                .FirstOrDefaultAsync(a => a.Id == applicationId && a.UserId == userId);
+
+            if (application is null) return null;
+
+            return new JobApplicationDetailDto
+            {
+                Id = application.Id,
+                JobTitle = application.JobTitle,
+                CompanyName = application.CompanyName,
+                JobDescription = application.JobDescription,
+                Status = application.Status.ToString(),
+                CreatedAt = application.CreatedAt
+            };
+        }
 
         // ── Private: core AI pipeline ─────────────────────────────────────────
 

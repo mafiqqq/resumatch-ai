@@ -100,6 +100,23 @@ namespace ResuMatch.API.Controllers
             return Ok(result);
         }
 
+        // ── GET /api/applications/{id} ────────────────────────────────────────
+        
+        /// <summary>
+        /// Returns the full details of a specific application.
+        /// </summary>
+        [HttpGet("{id:guid}")]
+        public async Task<ActionResult<JobApplicationDetailDto>> GetById(Guid id)
+        {
+            var userId = GetUserId();
+            var result = await _service.GetDetailAsync(userId, id);
+
+            if (result is null)
+                return NotFound(new { error = $"Application {id} not found." });
+
+            return Ok(result);
+        }
+
         // ── GET /api/applications/{id}/status ─────────────────────────────────
 
         /// <summary>

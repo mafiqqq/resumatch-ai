@@ -97,5 +97,18 @@ namespace ResuMatch.Application.DTOs
 
         /// <summary>UTC timestamp of creation.</summary>
         public DateTime CreatedAt { get; set; }
+    /// <summary>
+    /// Full application details — returned by GET /api/applications/{id}.
+    /// Used for the "Detail View" in the UI where the user can review the JD,
+    /// tailored resume, and cover letter.
+    /// </summary>
+    public class JobApplicationDetailDto
+    {
+        public Guid Id { get; set; }
+        public string? JobTitle { get; set; }
+        public string? CompanyName { get; set; }
+        public string JobDescription { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
     }
 }
