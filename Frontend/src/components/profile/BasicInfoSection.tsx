@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Lock, Loader2, Save } from "lucide-react";
+import { Lock, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { profileService } from "@/services/profileService";
 
@@ -82,10 +82,9 @@ export default function BasicInfoSection({ initialFullName, initialEmail, initia
         </div>
       </div>
 
-      <div className="flex justify-end mt-5">
-        <Button onClick={handleSave} disabled={saving} className="rounded-full px-6">
-          {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
-          Save Changes
+      <div className="flex justify-start mt-5">
+        <Button onClick={handleSave} disabled={saving}>
+          {saving ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Saving…</> : "Save Changes"}
         </Button>
       </div>
     </div>

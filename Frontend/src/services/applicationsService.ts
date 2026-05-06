@@ -13,6 +13,15 @@ export interface CreateApplicationResponse {
   status: ApplicationStatus;
 }
 
+export interface JobApplicationDetail {
+  id: string;
+  jobTitle: string;
+  companyName: string;
+  jobDescription: string;
+  status: string;
+  createdAt: string;
+}
+
 export interface JobApplicationListItem {
   id: string;
   jobTitle: string | null;
@@ -80,6 +89,16 @@ export const applicationsService = {
     });
     if (res.status === 401) throw Object.assign(new Error("Unauthorized"), { status: 401 });
     if (!res.ok) throw new Error(`Failed to load applications (${res.status})`);
+    return res.json();
+  },
+
+  async getById(applicationId: string): Promise<JobApplicationDetail> {
+    const res = await fetch(`${API_BASE_URL}/api/applications/${applicationId}`, {
+      headers: JSON_HEADERS,
+      credentials: "include",
+    });
+    if (res.status === 401) throw Object.assign(new Error("Unauthorized"), { status: 401 });
+    if (!res.ok) throw Object.assign(new Error(`Failed to load application (${res.status})`), { status: res.status });
     return res.json();
   },
 

@@ -171,11 +171,11 @@ export default function Apply() {
     }
   };
 
-  const inputsDisabled = status !== null;
+  const inputsDisabled = status !== null && status !== "Failed";
 
   return (
     <DashboardLayout>
-      <div className="mx-auto w-full max-w-[720px] flex flex-col gap-8">
+      <div className="w-full max-w-[720px] flex flex-col gap-8">
         {/* Header */}
         <div>
           <h1 className="text-2xl font-bold">New Application</h1>
@@ -247,9 +247,18 @@ export default function Apply() {
           <div className="glass-card p-6">
             <StatusRow status={status} />
             {status === "Failed" && (
-              <Button variant="outline" className="mt-4" onClick={resetAll}>
-                Try Again
-              </Button>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Button onClick={handleSubmit} disabled={submitting || !formValid}>
+                  {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Retrying…</> : "Try Again"}
+                </Button>
+                <button
+                  type="button"
+                  onClick={resetAll}
+                  className="text-xs text-muted-foreground hover:text-foreground underline-offset-2 hover:underline"
+                >
+                  Start over
+                </button>
+              </div>
             )}
           </div>
         )}
