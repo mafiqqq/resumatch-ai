@@ -171,7 +171,7 @@ export default function Apply() {
     }
   };
 
-  const inputsDisabled = status !== null;
+  const inputsDisabled = status !== null && status !== "Failed";
 
   return (
     <DashboardLayout>
