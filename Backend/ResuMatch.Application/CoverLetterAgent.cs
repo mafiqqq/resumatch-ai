@@ -12,7 +12,7 @@ namespace ResuMatch.Application
             _executor = executor;
         }
 
-        public async Task<string> Run(string resume, string jd)
+        public virtual async Task<string> Run(string resume, string jd)
         {
             var systemPrompt = """
                 You are ResuMatch Cover Letter Engine, an expert at writing professional, 

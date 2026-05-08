@@ -97,6 +97,8 @@ namespace ResuMatch.Application.DTOs
 
         /// <summary>UTC timestamp of creation.</summary>
         public DateTime CreatedAt { get; set; }
+    }
+
     /// <summary>
     /// Full application details — returned by GET /api/applications/{id}.
     /// Used for the "Detail View" in the UI where the user can review the JD,

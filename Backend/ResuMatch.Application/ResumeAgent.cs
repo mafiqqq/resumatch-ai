@@ -13,7 +13,7 @@ namespace ResuMatch.Application
             _executor = executor;
         }
 
-        public async Task<List<string>> ExtractKeywords(string jobDescription)
+        public virtual async Task<List<string>> ExtractKeywords(string jobDescription)
         {
             var prompt = PromptBuilder.BuildKeywordExtractionPrompt(jobDescription);
             var payload = new
@@ -44,7 +44,7 @@ namespace ResuMatch.Application
             }
         }
 
-        public async Task<string> Run(string userPrompt, string? feedbackFromPreviousAttempt = null)
+        public virtual async Task<string> Run(string userPrompt, string? feedbackFromPreviousAttempt = null)
         {
             if (feedbackFromPreviousAttempt != null)
             {
@@ -142,4 +142,3 @@ Return ONLY valid JSON. No markdown fences. No explanation. No preamble. No trai
         }
     }
 }
-
