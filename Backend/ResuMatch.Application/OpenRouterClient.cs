@@ -3,7 +3,8 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
-using Newtonsoft.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ResuMatch.Application
 {
@@ -26,7 +27,7 @@ namespace ResuMatch.Application
 
         public async Task<string> SendAsync(object payload)
         {
-            var json = JsonConvert.SerializeObject(payload);
+            var json = JsonSerializer.Serialize(payload);
             const int maxRetries = 3;
             int delayMs = 2000; // Start with 2s delay for free models
 
@@ -48,7 +49,7 @@ namespace ResuMatch.Application
                 res.EnsureSuccessStatusCode();
 
                 var result = await res.Content.ReadAsStringAsync();
-                var parsed = JsonConvert.DeserializeObject<OpenRouterResponse>(result);
+                var parsed = JsonSerializer.Deserialize<OpenRouterResponse>(result);
                 
                 // 🔴 Handle API error
                 if (parsed?.Error != null)
@@ -68,22 +69,28 @@ namespace ResuMatch.Application
 
     public class OpenRouterResponse
     {
+        [JsonPropertyName("choices")]
         public List<Choice> Choices { get; set; }
+
+        [JsonPropertyName("error")]
         public Error Error { get; set; }
     }
 
     public class Choice
     {
+        [JsonPropertyName("message")]
         public Message Message { get; set; }
     }
 
     public class Message
     {
+        [JsonPropertyName("content")]
         public string Content { get; set; }
     }
 
     public class Error
     {
+        [JsonPropertyName("message")]
         public string Message { get; set; }
     }
 }

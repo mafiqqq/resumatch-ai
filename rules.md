@@ -25,7 +25,7 @@
 
 ## Authentication Rules
 - Use JWT from backend
-- Store token in localStorage
+- Auth uses HttpOnly Cookies (Secure, SameSite=Strict). Do not use localStorage for tokens.
 - Use centralized auth service
 - Use React Context for auth state
 

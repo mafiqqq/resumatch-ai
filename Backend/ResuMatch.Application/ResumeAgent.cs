@@ -28,15 +28,7 @@ namespace ResuMatch.Application
             var json = await _executor.ExecuteAsync(payload);
             try
             {
-                // The LLM might return a JSON array as a string, or wrapped in markdown.
-                // LlmExecutor should handle raw extraction if it's just calling the API.
-                // We'll try to clean it up if necessary.
-                var cleanJson = json.Trim();
-                if (cleanJson.StartsWith("```json")) cleanJson = cleanJson.Substring(7);
-                if (cleanJson.EndsWith("```")) cleanJson = cleanJson.Substring(0, cleanJson.Length - 3);
-                cleanJson = cleanJson.Trim();
-
-                return JsonSerializer.Deserialize<List<string>>(cleanJson) ?? new List<string>();
+                return JsonSerializer.Deserialize<List<string>>(json.Trim()) ?? new List<string>();
             }
             catch
             {

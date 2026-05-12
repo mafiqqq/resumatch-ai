@@ -90,10 +90,11 @@ The project follows a **Clean Architecture** pattern with a decoupled React fron
 - **Identity vs Profile Split** → Moved `FullName` and `Phone` from `User` to `UserProfile` to keep the auth entity lightweight and secure.
 - **AES Column-Level Encryption** → Phone numbers are encrypted in the database via an EF Core `ValueConverter` for privacy compliance.
 - **Async Processing Pipeline** → AI generation is moved to a background worker to prevent HTTP timeouts and allow real-time status updates via SSE.
+- **Attempt-Based Rate Limiting** → Free users are limited to 3 AI generations per calendar day (UTC). Stored in a `UserUsages` table (PostgreSQL). Resets at UTC midnight — no background job needed, the date column is the reset mechanism. Token tracking fields are reserved in the schema for future enforcement. Limit is checked in `ApplicationService` before enqueuing, and incremented on submission (not on completion) to prevent pipeline abuse.
 
 ## 8. Current Implementation Status
 - **Fully Implemented**: Auth (Cookie-based), Profile management (CRUD + Basic Info), Application listing, Database schema (Postgres), Phone encryption.
-- **Partially Implemented**: AI Pipeline (Worker is wired up, but agents currently use high-level stubs or OpenRouter placeholders). File Generation (QuestPDF/OpenXML logic exists but requires template polishing).
+- **Partially Implemented**: AI Pipeline (Worker is wired up, agents make real HTTP calls to OpenRouter and return real generated content. Token usage (`usage.prompt_tokens`, `usage.completion_tokens`, `usage.total_tokens`) is available in responses and can be captured. File Generation (QuestPDF/OpenXML logic exists but requires template polishing)).
 - **Not Started**: Analytics dashboard (Sankey charts on frontend), Advanced document editing.
 
 ## 9. What To Always Keep In Mind

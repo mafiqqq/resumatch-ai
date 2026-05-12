@@ -7,9 +7,14 @@ namespace ResuMatch.Infrastructure
 {
     public static class AesEncryptionHelper
     {
-        // 16 bytes for AES block size
-        private static readonly byte[] IV = new byte[16] { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16 };
+        // Minimum byte length of a new-format blob: 16-byte IV + at least 1 AES block (16 bytes).
+        private const int IvLength = 16;
 
+        /// <summary>
+        /// Encrypts <paramref name="plainText"/> with AES-CBC using a freshly generated
+        /// random IV on every call.  The stored format is:
+        ///   Base64( [16-byte IV] [ciphertext] )
+        /// </summary>
         public static string Encrypt(string plainText, string base64Key)
         {
             if (string.IsNullOrEmpty(plainText))
@@ -17,15 +22,20 @@ namespace ResuMatch.Infrastructure
 
             byte[] key = Convert.FromBase64String(base64Key);
 
+            // Generate a cryptographically-random IV for this call.
+            byte[] iv = RandomNumberGenerator.GetBytes(IvLength);
+
             using var aes = Aes.Create();
             aes.Key = key;
-            aes.IV = IV; // In a production system with extremely high security needs, a random IV should be prefixed to the cipher text. For simple column encryption, a static IV prevents non-deterministic updates.
-
-            var encryptor = aes.CreateEncryptor(aes.Key, aes.IV);
+            aes.IV = iv;
 
             using var memoryStream = new MemoryStream();
-            using var cryptoStream = new CryptoStream(memoryStream, encryptor, CryptoStreamMode.Write);
-            using (var streamWriter = new StreamWriter(cryptoStream))
+
+            // Prepend the IV so the decoder can reconstruct it.
+            memoryStream.Write(iv, 0, IvLength);
+
+            using (var cryptoStream = new CryptoStream(memoryStream, aes.CreateEncryptor(), CryptoStreamMode.Write))
+            using (var streamWriter = new StreamWriter(cryptoStream, Encoding.UTF8))
             {
                 streamWriter.Write(plainText);
             }
@@ -33,25 +43,42 @@ namespace ResuMatch.Infrastructure
             return Convert.ToBase64String(memoryStream.ToArray());
         }
 
+        /// <summary>
+        /// Decrypts a blob produced by <see cref="Encrypt"/>.
+        /// Expected format: Base64( [16-byte IV] [ciphertext] )
+        /// </summary>
         public static string Decrypt(string cipherText, string base64Key)
         {
             if (string.IsNullOrEmpty(cipherText))
                 return cipherText;
 
-            byte[] key = Convert.FromBase64String(base64Key);
-            byte[] buffer = Convert.FromBase64String(cipherText);
+            try
+            {
+                byte[] key = Convert.FromBase64String(base64Key);
+                byte[] buffer = Convert.FromBase64String(cipherText);
 
-            using var aes = Aes.Create();
-            aes.Key = key;
-            aes.IV = IV;
+                // Extract the IV from the first 16 bytes.
+                byte[] iv = new byte[IvLength];
+                Buffer.BlockCopy(buffer, 0, iv, 0, IvLength);
 
-            var decryptor = aes.CreateDecryptor(aes.Key, aes.IV);
+                using var aes = Aes.Create();
+                aes.Key = key;
+                aes.IV = iv;
 
-            using var memoryStream = new MemoryStream(buffer);
-            using var cryptoStream = new CryptoStream(memoryStream, decryptor, CryptoStreamMode.Read);
-            using var streamReader = new StreamReader(cryptoStream);
+                // Decrypt only the bytes that follow the IV.
+                using var memoryStream = new MemoryStream(buffer, IvLength, buffer.Length - IvLength);
+                using var cryptoStream = new CryptoStream(memoryStream, aes.CreateDecryptor(), CryptoStreamMode.Read);
+                using var streamReader = new StreamReader(cryptoStream, Encoding.UTF8);
 
-            return streamReader.ReadToEnd();
+                return streamReader.ReadToEnd();
+            }
+            catch
+            {
+                // If decryption fails (e.g. malformed data or already plaintext), 
+                // return the input as-is to prevent the application from crashing.
+                return cipherText;
+            }
         }
+
     }
 }
