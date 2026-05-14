@@ -122,7 +122,7 @@ Return ONLY valid JSON. No markdown fences. No explanation. No preamble. No trai
 
             var payload = new
             {
-                model = "tencent/hy3-preview:free",
+                model = "deepseek/deepseek-v4-flash:free",
                 messages = new[]
                 {
                     new { role = "system", content = systemPrompt },
