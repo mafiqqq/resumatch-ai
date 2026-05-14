@@ -21,7 +21,10 @@ export default function Dashboard() {
             <h1 className="text-xl sm:text-2xl font-bold">Welcome back, John 👋</h1>
             <p className="text-muted-foreground text-sm mt-1">Here's what's happening with your applications.</p>
           </div>
-          <Link to="/apply"><Button variant="hero" size="sm">New Application <ArrowRight className="ml-1 h-4 w-4" /></Button></Link>
+          <div className="flex items-center gap-3">
+            <UsageBadge />
+            <Link to="/apply"><Button variant="hero" size="sm">New Application <ArrowRight className="ml-1 h-4 w-4" /></Button></Link>
+          </div>
         </div>
 
         {/* Stats */}
