@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import RecentApplicationsList from "@/components/dashboard/RecentApplicationsList";
+import { UsageBadge } from "@/components/UsageBadge";
 
 const stats = [
   { label: "Total Applications", value: "12", icon: Briefcase, change: "+3 this week" },
