@@ -10,6 +10,7 @@ import {
   applicationsService,
   type ApplicationStatus,
 } from "@/services/applicationsService";
+import { UsageBadge } from "@/components/UsageBadge";
 
 const MAX_DESC = 20000;
 
