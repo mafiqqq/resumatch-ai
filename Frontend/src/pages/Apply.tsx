@@ -241,6 +241,10 @@ export default function Apply() {
               <>Generate Resume & Cover Letter <ArrowRight className="h-5 w-5 ml-2" /></>
             )}
           </Button>
+
+          <div className="flex justify-center">
+            <UsageBadge />
+          </div>
         </div>
 
         {/* Status card */}
