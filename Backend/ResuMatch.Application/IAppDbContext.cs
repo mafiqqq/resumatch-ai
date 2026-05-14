@@ -12,6 +12,7 @@ namespace ResuMatch.Application
         DbSet<WorkExperience> WorkExperiences { get; set; }
         DbSet<Education> Educations { get; set; }
         DbSet<JobApplication> Applications { get; set; }
+        DbSet<UserUsage> UserUsages { get; set; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }
 }

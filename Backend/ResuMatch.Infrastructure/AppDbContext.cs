@@ -11,6 +11,7 @@ namespace ResuMatch.Infrastructure
         public DbSet<WorkExperience> WorkExperiences { get; set; }
         public DbSet<Education> Educations { get; set; }
         public DbSet<JobApplication> Applications { get; set; }
+        public DbSet<UserUsage> UserUsages { get; set; }
 
         private readonly Microsoft.Extensions.Configuration.IConfiguration _config;
 
@@ -66,6 +67,19 @@ namespace ResuMatch.Infrastructure
                 .WithMany(p => p.Educations)
                 .HasForeignKey(e => e.UserProfileId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // ── UserUsage ─────────────────────────────────────────────────────
+            modelBuilder.Entity<UserUsage>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => new { e.UserId, e.Date }).IsUnique();
+                entity.Property(e => e.Date).HasColumnType("date");
+
+                entity.HasOne(e => e.User)
+                    .WithMany()
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
         }
     }
 }

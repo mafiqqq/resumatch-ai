@@ -5,11 +5,13 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ResuMatch.Application;
 using ResuMatch.Application.DTOs;
 using ResuMatch.Domain;
+using ResuMatch.Application.Exceptions;
 using Xunit;
 
 namespace ResuMatch.Tests
@@ -32,6 +34,7 @@ namespace ResuMatch.Tests
         public DbSet<WorkExperience> WorkExperiences { get; set; } = null!;
         public DbSet<Education> Educations { get; set; } = null!;
         public DbSet<JobApplication> Applications { get; set; } = null!;
+        public DbSet<UserUsage> UserUsages { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -71,6 +74,7 @@ namespace ResuMatch.Tests
         private readonly Mock<ResumeAgent>       _resumeAgentMock;
         private readonly Mock<CoverLetterAgent>  _coverLetterAgentMock;
         private readonly Mock<ResumeQualityValidator> _validatorMock;
+        private readonly Mock<IConfiguration>    _configMock;
 
         // ── real in-memory db ────────────────────────────────────
         private readonly TestDbContext _db;
@@ -93,6 +97,10 @@ namespace ResuMatch.Tests
             _coverLetterAgentMock = new Mock<CoverLetterAgent>(null!);
             _validatorMock        = new Mock<ResumeQualityValidator>();
             _queueMock            = new Mock<IApplicationQueue>();
+            _configMock           = new Mock<IConfiguration>();
+
+            // Default limit setup
+            _configMock.Setup(c => c.GetSection("RateLimiting:DailyGenerationLimit").Value).Returns("3");
 
             _sut = new ApplicationService(
                 _resumeAgentMock.Object,
@@ -100,6 +108,7 @@ namespace ResuMatch.Tests
                 _validatorMock.Object,
                 _db,
                 _queueMock.Object,
+                _configMock.Object,
                 NullLogger<ApplicationService>.Instance);
         }
 
@@ -350,6 +359,173 @@ namespace ResuMatch.Tests
 
             await Assert.ThrowsAsync<KeyNotFoundException>(
                 () => _sut.GenerateAsync(_userId, appId));
+        }
+
+        // ─────────────────────────────────────────────────────────────
+        // Rate Limiting — Daily Generation Limit
+        // ─────────────────────────────────────────────────────────────
+        [Fact]
+        public async Task CreateAsync_WhenUserHasNoUsageRowToday_ShouldSucceed()
+        {
+            // Arrange
+            var request = MakeRequest();
+            // Act
+            var response = await _sut.CreateAsync(_userId, request);
+            // Assert
+            Assert.NotEqual(Guid.Empty, response.ApplicationId);
+        }
+        [Fact]
+        public async Task CreateAsync_WhenUserHasTwoGenerationsToday_ShouldSucceed()
+        {
+            // Arrange
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            _db.UserUsages.Add(new UserUsage { UserId = _userId, Date = today, GenerationCount = 2 });
+            await _db.SaveChangesAsync();
+            var request = MakeRequest();
+            // Act
+            var response = await _sut.CreateAsync(_userId, request);
+            // Assert
+            Assert.NotEqual(Guid.Empty, response.ApplicationId);
+        }
+        [Fact]
+        public async Task CreateAsync_WhenUserHasThreeGenerationsToday_ShouldThrowDailyLimitExceededException()
+        {
+            // Arrange
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            _db.UserUsages.Add(new UserUsage { UserId = _userId, Date = today, GenerationCount = 3 });
+            await _db.SaveChangesAsync();
+            var request = MakeRequest();
+            // Act & Assert
+            await Assert.ThrowsAsync<DailyLimitExceededException>(() => _sut.CreateAsync(_userId, request));
+        }
+        [Fact]
+        public async Task CreateAsync_WhenLimitReached_ShouldNotCreateJobApplicationRecord()
+        {
+            // Arrange
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            _db.UserUsages.Add(new UserUsage { UserId = _userId, Date = today, GenerationCount = 3 });
+            await _db.SaveChangesAsync();
+            var request = MakeRequest();
+            // Act
+            await Assert.ThrowsAsync<DailyLimitExceededException>(() => _sut.CreateAsync(_userId, request));
+            // Assert
+            var count = await _db.Applications.CountAsync(a => a.UserId == _userId);
+            Assert.Equal(0, count);
+        }
+        [Fact]
+        public async Task CreateAsync_WhenUserHadThreeGenerationsYesterday_ShouldSucceed()
+        {
+            // Arrange
+            var yesterday = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+            _db.UserUsages.Add(new UserUsage { UserId = _userId, Date = yesterday, GenerationCount = 3 });
+            await _db.SaveChangesAsync();
+            var request = MakeRequest();
+            // Act
+            var response = await _sut.CreateAsync(_userId, request);
+            // Assert
+            Assert.NotEqual(Guid.Empty, response.ApplicationId);
+        }
+        [Fact]
+        public async Task CreateAsync_WhenNoUsageRowExists_ShouldCreateUsageRowWithCountOne()
+        {
+            // Arrange
+            var request = MakeRequest();
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            // Act
+            await _sut.CreateAsync(_userId, request);
+            // Assert
+            var usage = await _db.UserUsages.FirstOrDefaultAsync(u => u.UserId == _userId && u.Date == today);
+            Assert.NotNull(usage);
+            Assert.Equal(1, usage!.GenerationCount);
+        }
+        [Fact]
+        public async Task CreateAsync_WhenUsageRowExists_ShouldIncrementGenerationCount()
+        {
+            // Arrange
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            _db.UserUsages.Add(new UserUsage { UserId = _userId, Date = today, GenerationCount = 1 });
+            await _db.SaveChangesAsync();
+            var request = MakeRequest();
+            // Act
+            await _sut.CreateAsync(_userId, request);
+            // Assert
+            var usage = await _db.UserUsages.FirstOrDefaultAsync(u => u.UserId == _userId && u.Date == today);
+            Assert.NotNull(usage);
+            Assert.Equal(2, usage!.GenerationCount);
+        }
+        [Fact]
+        public async Task CreateAsync_WhenLimitReached_ShouldNotIncrementCount()
+        {
+            // Arrange
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            _db.UserUsages.Add(new UserUsage { UserId = _userId, Date = today, GenerationCount = 3 });
+            await _db.SaveChangesAsync();
+            var request = MakeRequest();
+            // Act
+            await Assert.ThrowsAsync<DailyLimitExceededException>(() => _sut.CreateAsync(_userId, request));
+            // Assert
+            var usage = await _db.UserUsages.FirstOrDefaultAsync(u => u.UserId == _userId && u.Date == today);
+            Assert.NotNull(usage);
+            Assert.Equal(3, usage!.GenerationCount);
+        }
+        [Fact]
+        public async Task GetTodayUsageAsync_WhenUserHasTwoGenerations_ShouldReturnCorrectDto()
+        {
+            // Arrange
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            _db.UserUsages.Add(new UserUsage { UserId = _userId, Date = today, GenerationCount = 2 });
+            await _db.SaveChangesAsync();
+            // Act
+            var result = await _sut.GetTodayUsageAsync(_userId);
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(2, result.GenerationCount);
+            Assert.Equal(3, result.DailyLimit);
+            Assert.Equal(1, result.Remaining);
+            Assert.True(result.ResetsAtUtcMidnight);
+        }
+        [Fact]
+        public async Task GetTodayUsageAsync_WhenNoUsageRow_ShouldReturnFullRemaining()
+        {
+            // Arrange
+            // No usage row for _userId today
+            // Act
+            var result = await _sut.GetTodayUsageAsync(_userId);
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(0, result.GenerationCount);
+            Assert.Equal(3, result.DailyLimit);
+            Assert.Equal(3, result.Remaining);
+        }
+        [Fact]
+        public async Task GetTodayUsageAsync_WhenLimitExhausted_ShouldReturnZeroRemaining()
+        {
+            // Arrange
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            _db.UserUsages.Add(new UserUsage { UserId = _userId, Date = today, GenerationCount = 3 });
+            await _db.SaveChangesAsync();
+            // Act
+            var result = await _sut.GetTodayUsageAsync(_userId);
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(3, result.GenerationCount);
+            Assert.Equal(3, result.DailyLimit);
+            Assert.Equal(0, result.Remaining);
+        }
+
+        [Fact]
+        public async Task CreateAsync_WhenOtherUserIsAtLimit_CurrentUserShouldSucceed()
+        {
+            // Arrange: _otherUserId has GenerationCount = 3 today
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            _db.UserUsages.Add(new UserUsage { UserId = _otherUserId, Date = today, GenerationCount = 3 });
+            await _db.SaveChangesAsync();
+
+            // Act: _userId (different user) tries to create
+            var response = await _sut.CreateAsync(_userId, MakeRequest());
+
+            // Assert: succeeds — limits are per-user, not global
+            Assert.NotEqual(Guid.Empty, response.ApplicationId);
         }
     }
 }

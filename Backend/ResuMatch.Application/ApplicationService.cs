@@ -4,8 +4,10 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using ResuMatch.Application.DTOs;
+using ResuMatch.Application.Exceptions;
 using ResuMatch.Domain;
 
 namespace ResuMatch.Application
@@ -23,6 +25,7 @@ namespace ResuMatch.Application
         private readonly IAppDbContext _db;
         private readonly IApplicationQueue _queue;
         private readonly ILogger<ApplicationService> _logger;
+        private readonly int _dailyLimit;
 
         public ApplicationService(
             ResumeAgent resumeAgent,
@@ -30,6 +33,7 @@ namespace ResuMatch.Application
             ResumeQualityValidator validator,
             IAppDbContext db,
             IApplicationQueue queue,
+            IConfiguration config,
             ILogger<ApplicationService> logger)
         {
             _resumeAgent = resumeAgent;
@@ -38,6 +42,7 @@ namespace ResuMatch.Application
             _db = db;
             _queue = queue;
             _logger = logger;
+            _dailyLimit = config.GetValue<int>("RateLimiting:DailyGenerationLimit", 3);
         }
 
         // ── TASK 1: Create a job application (Pending, no AI yet) ────────────
@@ -48,6 +53,17 @@ namespace ResuMatch.Application
         /// </summary>
         public async Task<CreateJobApplicationResponse> CreateAsync(Guid userId, CreateJobApplicationRequest request)
         {
+            // 1. Check daily limit
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            
+            var usage = await _db.UserUsages
+                .FirstOrDefaultAsync(u => u.UserId == userId && u.Date == today);
+
+            if (usage != null && usage.GenerationCount >= _dailyLimit)
+            {
+                throw new DailyLimitExceededException($"Daily limit of {_dailyLimit} applications reached.");
+            }
+
             var application = new JobApplication
             {
                 Id = Guid.NewGuid(),
@@ -60,6 +76,23 @@ namespace ResuMatch.Application
             };
 
             _db.Applications.Add(application);
+
+            // 2. Increment usage
+            if (usage == null)
+            {
+                usage = new UserUsage
+                {
+                    UserId = userId,
+                    Date = today,
+                    GenerationCount = 1
+                };
+                _db.UserUsages.Add(usage);
+            }
+            else
+            {
+                usage.GenerationCount++;
+            }
+
             await _db.SaveChangesAsync();
 
             // Enqueue AFTER the DB commit so the background service always finds the row.
@@ -74,6 +107,23 @@ namespace ResuMatch.Application
                 ApplicationId = application.Id,
                 Status = application.Status
             };
+        }
+
+        public async Task<UsageStatusDto> GetTodayUsageAsync(Guid userId)
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+            var usage = await _db.UserUsages
+                .FirstOrDefaultAsync(u => u.UserId == userId && u.Date == today);
+
+            int count = usage?.GenerationCount ?? 0;
+
+            return new UsageStatusDto(
+                GenerationCount: count,
+                DailyLimit: _dailyLimit,
+                Remaining: Math.Max(0, _dailyLimit - count),
+                ResetsAtUtcMidnight: true
+            );
         }
 
         // ── TASK 2: AI generation (called by background service via internal overload) ──

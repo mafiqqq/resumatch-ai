@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using ResuMatch.Application;
 using ResuMatch.Application.DTOs;
+using ResuMatch.Application.Exceptions;
 using ResuMatch.Domain;
 
 namespace ResuMatch.API.Controllers
@@ -48,8 +49,15 @@ namespace ResuMatch.API.Controllers
             [FromBody] CreateJobApplicationRequest request)
         {
             var userId = GetUserId();
-            var result = await _service.CreateAsync(userId, request);
-            return CreatedAtAction(nameof(GetAll), new { }, result);
+            try
+            {
+                var result = await _service.CreateAsync(userId, request);
+                return CreatedAtAction(nameof(GetById), new {id = result.ApplicationId}, result);
+            }
+            catch (DailyLimitExceededException ex)
+            {
+                return StatusCode(429, new { error = ex.Message });
+            }
         }
 
         // ── POST /api/applications/{id}/generate ──────────────────────────────
@@ -97,6 +105,19 @@ namespace ResuMatch.API.Controllers
         {
             var userId = GetUserId();
             var result = await _service.ListAsync(userId);
+            return Ok(result);
+        }
+
+        // ── GET /api/applications/usage/today ──────────────────────────────────
+
+        /// <summary>
+        /// Returns the user's application usage status for today.
+        /// </summary>
+        [HttpGet("usage/today")]
+        public async Task<ActionResult<UsageStatusDto>> GetTodayUsage()
+        {
+            var userId = GetUserId();
+            var result = await _service.GetTodayUsageAsync(userId);
             return Ok(result);
         }
 
